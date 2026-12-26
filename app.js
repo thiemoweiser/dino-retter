@@ -451,6 +451,8 @@ function saveState() {
 let activeTaskId = null;
 let customSpeechOverride = null;
 let pendingVoiceTimer = null;
+let pendingNextStepTimer = null;
+let onVoiceEndedCallback = null;
 
 // Timers
 let brushTimerInterval = null;
@@ -494,15 +496,25 @@ function setSpeakingUI(speaking) {
 
   if (speaking && recognition && recognitionRunning) {
     try { recognition.abort(); } catch (e) {}
-  } else if (!speaking && voiceListening) {
+  } else if (!speaking && voiceListening && !pendingNextStepTimer && !onVoiceEndedCallback) {
     scheduleRecognitionRestart(450);
   }
 }
 
 voicePlayer.addEventListener("play", () => setSpeakingUI(true));
-voicePlayer.addEventListener("ended", () => setSpeakingUI(false));
+voicePlayer.addEventListener("ended", () => {
+  const cb = onVoiceEndedCallback;
+  onVoiceEndedCallback = null;
+  setSpeakingUI(false);
+  if (cb) cb();
+});
 voicePlayer.addEventListener("pause", () => setSpeakingUI(false));
-voicePlayer.addEventListener("error", () => setSpeakingUI(false));
+voicePlayer.addEventListener("error", () => {
+  const cb = onVoiceEndedCallback;
+  onVoiceEndedCallback = null;
+  setSpeakingUI(false);
+  if (cb) cb();
+});
 
 function unlockAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -604,11 +616,25 @@ function playGrandFinale() {
   });
 }
 
+function playStepTransitionChime() {
+  if (!state.soundEnabled) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  // Bright friendly 2-note "Next up!" sparkle chime
+  playTone(audioCtx, 523.25, 0.00, 0.16, "triangle", 0.2); // C5
+  playTone(audioCtx, 783.99, 0.14, 0.28, "triangle", 0.22); // G5
+}
+
 function stopVoice() {
   if (pendingVoiceTimer) {
     clearTimeout(pendingVoiceTimer);
     pendingVoiceTimer = null;
   }
+  if (pendingNextStepTimer) {
+    clearTimeout(pendingNextStepTimer);
+    pendingNextStepTimer = null;
+  }
+  onVoiceEndedCallback = null;
   try {
     voicePlayer.pause();
     voicePlayer.currentTime = 0;
@@ -619,28 +645,51 @@ function stopVoice() {
   }
 }
 
-function speakFallbackTTS(text) {
-  if (!state.soundEnabled || !("speechSynthesis" in window)) return;
+function speakFallbackTTS(text, onEnded = null) {
+  if (!state.soundEnabled || !("speechSynthesis" in window)) {
+    if (onEnded) onEnded();
+    return;
+  }
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
+    if (onEnded) {
+      u.onend = onEnded;
+      u.onerror = onEnded;
+    }
     window.speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) {
+    if (onEnded) onEnded();
+  }
 }
 
-function playVoiceClip(mp3Url, fallbackText, delayMs = 0) {
-  if (!state.soundEnabled) return;
+function playVoiceClip(mp3Url, fallbackText, delayMs = 0, onEnded = null) {
   stopVoice();
+  if (!state.soundEnabled) {
+    if (onEnded) {
+      pendingNextStepTimer = setTimeout(() => {
+        pendingNextStepTimer = null;
+        onEnded();
+      }, 1600);
+    }
+    return;
+  }
 
   const sep = mp3Url.includes("?") ? "&" : "?";
   const versionedUrl = `${mp3Url}${sep}${AUDIO_VERSION}`;
+  onVoiceEndedCallback = onEnded;
 
   const run = () => {
+    pendingVoiceTimer = null;
     voicePlayer.src = versionedUrl;
     const promise = voicePlayer.play();
     if (promise && typeof promise.catch === "function") {
-      promise.catch(() => speakFallbackTTS(fallbackText));
+      promise.catch(() => {
+        const cb = onVoiceEndedCallback;
+        onVoiceEndedCallback = null;
+        speakFallbackTTS(fallbackText, cb);
+      });
     }
   };
 
@@ -1238,12 +1287,7 @@ function completeCurrentStep(evt) {
   const cur = getActiveTask();
   if (state.completed[cur.id]) {
     const next = getNextUndoneTask();
-    if (next) {
-      activeTaskId = next.id;
-      customSpeechOverride = null;
-      render();
-      playVoiceClip(`./audio/${next.id}-prompt.mp3`, next.prompt);
-    }
+    if (next) announceNextStep(next);
     return;
   }
   toggleTask(cur.id, evt);
@@ -1298,19 +1342,37 @@ function toggleTask(taskId, evt) {
   } else {
     playSuccessChime();
     burstConfetti(cx, cy, 90, 1.15);
-    playVoiceClip(`./audio/${task.id}-done.mp3`, task.doneSpeech, 320);
-
-    setTimeout(() => {
+    // After current Dino finishes praising, automatically announce the next step!
+    playVoiceClip(`./audio/${task.id}-done.mp3`, task.doneSpeech, 320, () => {
       const next = getNextUndoneTask();
-      if (next) {
-        activeTaskId = next.id;
-        customSpeechOverride = null;
-        render();
-        const seqBtn = document.getElementById(`seq-${next.id}`);
-        if (seqBtn) seqBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    }, 3600);
+      if (!next) return;
+      pendingNextStepTimer = setTimeout(() => {
+        pendingNextStepTimer = null;
+        announceNextStep(next);
+      }, 550);
+    });
   }
+}
+
+function announceNextStep(nextTask) {
+  if (!nextTask || state.completed[nextTask.id]) return;
+  activeTaskId = nextTask.id;
+  customSpeechOverride = nextTask.alertText;
+  resetAutoReminderCountdown();
+  render();
+
+  const seqBtn = document.getElementById(`seq-${nextTask.id}`);
+  if (seqBtn) seqBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+  const orb = document.getElementById("hero-orb");
+  if (orb) {
+    orb.classList.remove("anim-alarm");
+    void orb.offsetWidth;
+    orb.classList.add("anim-alarm");
+  }
+
+  playStepTransitionChime();
+  playVoiceClip(`./audio/${nextTask.id}-alert.mp3`, nextTask.alertText, 480);
 }
 
 function triggerTimeAlert() {
