@@ -1,11 +1,11 @@
 // =============================================================================
-// DIE DINO-RETTER – iPad-First Kids Daily Routine PWA
+// DIE DINO-RETTER – Icon-First iPad PWA für 5-jährige Nicht-Leser
 // =============================================================================
 
+// 1. CUSTOM DINO CHARACTERS
 const DINOS = {
   platschi: {
     name: "Platschi",
-    role: "Wasser-Dino",
     color: "#0ea5e9",
     softBg: "rgba(14, 165, 233, 0.16)",
     svg: `
@@ -30,7 +30,6 @@ const DINOS = {
   },
   flitzi: {
     name: "Flitzi",
-    role: "Turbo-Raptor",
     color: "#22c55e",
     softBg: "rgba(34, 197, 94, 0.16)",
     svg: `
@@ -56,7 +55,6 @@ const DINOS = {
   },
   mampfi: {
     name: "Mampfi",
-    role: "Power-Triceratops",
     color: "#f97316",
     softBg: "rgba(249, 115, 22, 0.16)",
     svg: `
@@ -84,7 +82,6 @@ const DINOS = {
   },
   funkel: {
     name: "Funkel",
-    role: "Glitzer-Stego",
     color: "#8b5cf6",
     softBg: "rgba(139, 92, 246, 0.16)",
     svg: `
@@ -109,7 +106,6 @@ const DINOS = {
   },
   wuschel: {
     name: "Wuschel",
-    role: "Kamm-Dino",
     color: "#eab308",
     softBg: "rgba(234, 179, 8, 0.2)",
     svg: `
@@ -132,7 +128,6 @@ const DINOS = {
   },
   rexi: {
     name: "Rexi",
-    role: "Kita-Anführer",
     color: "#ef4444",
     softBg: "rgba(239, 68, 68, 0.16)",
     svg: `
@@ -158,7 +153,6 @@ const DINOS = {
   },
   schlummi: {
     name: "Schlummi",
-    role: "Kuschel-Dino",
     color: "#818cf8",
     softBg: "rgba(129, 140, 248, 0.2)",
     svg: `
@@ -184,19 +178,154 @@ const DINOS = {
   }
 };
 
+// 2. HUGE, CRYSTAL-CLEAR CUSTOM ACTIVITY ILLUSTRATIONS (For a 5-year-old pre-reader!)
+const ACTIVITIES = {
+  klo: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles & Water Drops -->
+      <path d="M94 18 C94 12 102 12 102 18 C102 23 94 23 94 18 Z" fill="#38bdf8"/>
+      <path d="M82 28 C82 23 88 23 88 28 C88 32 82 32 82 28 Z" fill="#7dd3fc"/>
+      <path d="M22 22 L25 28 L31 31 L25 34 L22 40 L19 34 L13 31 L19 28 Z" fill="#facc15"/>
+      <!-- Toilet Tank -->
+      <rect x="26" y="20" width="28" height="44" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+      <rect x="23" y="16" width="34" height="9" rx="4.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+      <!-- Flush Handle -->
+      <rect x="44" y="28" width="14" height="5" rx="2.5" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+      <!-- Toilet Seat & Bowl -->
+      <path d="M40 60 H94 C94 82 80 92 64 92 C48 92 40 82 40 60 Z" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+      <ellipse cx="67" cy="60" rx="28" ry="7" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/>
+      <!-- Base Pedestal -->
+      <path d="M46 88 L42 106 H84 L78 88 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Toilet Paper Roll next to it -->
+      <rect x="88" y="38" width="18" height="16" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/>
+      <ellipse cx="97" cy="38" rx="9" ry="3.5" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+      <circle cx="97" cy="38" r="2.2" fill="#94a3b8"/>
+    </svg>`,
+
+  umziehen: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Bright Striped Kids T-Shirt -->
+      <path d="M36 20 L14 36 L26 52 L36 44 L36 74 H84 L84 44 L94 52 L106 36 L84 20 Q72 28 60 28 Q48 28 36 20 Z" fill="#22c55e" stroke="#15803d" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Cheerful Yellow Stripe & Star on T-Shirt -->
+      <rect x="38" y="42" width="44" height="10" fill="#fde047"/>
+      <polygon points="60,36 63,43 70,43.5 64.5,48 66,55 60,51 54,55 55.5,48 50,43.5 57,43" fill="#f97316"/>
+      <!-- Comfy Blue Pants/Shorts below -->
+      <path d="M38 78 H82 L88 108 H66 L60 92 L54 108 H32 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Cute Waistband & Pockets -->
+      <line x1="38" y1="84" x2="82" y2="84" stroke="#93c5fd" stroke-width="3"/>
+    </svg>`,
+
+  fruehstueck: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Spoon sticking out of bowl -->
+      <path d="M74 62 L94 26" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="97" cy="22" rx="7" ry="10" transform="rotate(28 97 22)" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
+      <!-- Warm Cereal/Oats Mound -->
+      <path d="M22 66 Q40 44 60 50 Q80 44 92 66 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+      <circle cx="44" cy="57" r="4" fill="#ef4444"/>
+      <circle cx="62" cy="54" r="4" fill="#3b82f6"/>
+      <circle cx="75" cy="59" r="3.8" fill="#ef4444"/>
+      <!-- Bright Orange Breakfast Bowl -->
+      <path d="M16 64 H98 C96 92 78 104 57 104 C36 104 18 92 16 64 Z" fill="#f97316" stroke="#c2410c" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M26 74 H88" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/>
+      <!-- Shiny Red Apple on the left -->
+      <circle cx="28" cy="40" r="14" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+      <path d="M28 26 Q32 18 38 22" stroke="#22c55e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="23" cy="36" rx="3" ry="5" transform="rotate(-20 23 36)" fill="#fca5a5" opacity="0.8"/>
+    </svg>`,
+
+  zaehne: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles -->
+      <path d="M22 20 L25 27 L32 30 L25 33 L22 40 L19 33 L12 30 L19 27 Z" fill="#facc15"/>
+      <path d="M98 18 L100 24 L106 26 L100 28 L98 34 L96 28 L90 26 L96 24 Z" fill="#38bdf8"/>
+      <!-- Big Smiling White Tooth -->
+      <path d="M36 32 C24 32 20 46 24 64 C28 84 34 102 44 102 C50 102 52 84 58 84 C64 84 66 102 72 102 C82 102 88 84 92 64 C96 46 92 32 80 32 C72 32 66 38 58 38 C50 38 44 32 36 32 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Happy Tooth Face -->
+      <circle cx="47" cy="55" r="3.6" fill="#0f172a"/>
+      <circle cx="69" cy="55" r="3.6" fill="#0f172a"/>
+      <path d="M49 64 Q58 72 67 64" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+      <!-- Toothbrush across bottom -->
+      <g transform="rotate(-18 76 86)">
+        <rect x="44" y="82" width="66" height="11" rx="5.5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
+        <rect x="46" y="70" width="22" height="12" rx="3" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+        <!-- Mint Toothpaste Swirl -->
+        <path d="M46 70 Q54 60 66 66 Q62 72 48 72 Z" fill="#34d399" stroke="#059669" stroke-width="2"/>
+      </g>
+      <!-- Foam Bubbles -->
+      <circle cx="32" cy="84" r="6" fill="#bae6fd" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="22" cy="74" r="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+    </svg>`,
+
+  haare: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles -->
+      <path d="M22 26 L25 32 L31 35 L25 38 L22 44 L19 38 L13 35 L19 32 Z" fill="#facc15"/>
+      <path d="M96 74 L99 80 L105 83 L99 86 L96 92 L93 86 L87 83 L93 80 Z" fill="#fb7185"/>
+      <!-- Cute Hair Swirl -->
+      <path d="M24 88 Q42 72 62 84 Q80 94 92 80" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M28 98 Q46 84 66 94 Q80 100 90 92" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Big Colorful Comb / Hairbrush -->
+      <g transform="rotate(-28 60 54)">
+        <!-- Comb Spine -->
+        <rect x="18" y="34" width="84" height="18" rx="9" fill="#fb7185" stroke="#be123c" stroke-width="3.5"/>
+        <!-- Comb Teeth -->
+        <line x1="28" y1="52" x2="28" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="38" y1="52" x2="38" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="48" y1="52" x2="48" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="58" y1="52" x2="58" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="68" y1="52" x2="68" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="78" y1="52" x2="78" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="88" y1="52" x2="88" y2="74" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Star on Comb -->
+        <polygon points="60,37 62,41 66.5,41.5 63,44.5 64,49 60,46.5 56,49 57,44.5 53.5,41.5 58,41" fill="#fde047"/>
+      </g>
+    </svg>`,
+
+  kita: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Kids Kita Backpack -->
+      <path d="M40 24 C40 12 68 12 68 24" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
+      <rect x="26" y="24" width="56" height="68" rx="18" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3.5"/>
+      <rect x="36" y="54" width="36" height="26" rx="10" fill="#93c5fd" stroke="#1d4ed8" stroke-width="3"/>
+      <!-- Golden Star on Backpack -->
+      <polygon points="54,32 57,39 64.5,39.5 58.8,44 60.5,51 54,47 47.5,51 49.2,44 43.5,39.5 51,39" fill="#facc15"/>
+      <!-- Cute Red Sneaker next to Backpack -->
+      <path d="M64 96 C64 82 74 78 82 78 L88 86 L104 90 C110 92 110 104 102 104 H66 C64 104 64 100 64 96 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M64 100 H106" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <line x1="80" y1="84" x2="88" y2="87" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="78" y1="89" x2="86" y2="92" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>`,
+
+  schlafanzug: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Glowing Moon in Corner -->
+      <path d="M98 14 A12 12 0 1 0 108 32 A9.5 9.5 0 1 1 98 14 Z" fill="#fde047"/>
+      <!-- Cozy Long-Sleeve Starry Pajama Top -->
+      <path d="M36 22 L12 42 L22 56 L36 46 L36 74 H84 L84 46 L98 56 L108 42 L84 22 Q72 30 60 30 Q48 30 36 22 Z" fill="#6366f1" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Button Line & Cute Stars on Pajama -->
+      <line x1="60" y1="30" x2="60" y2="74" stroke="#c7d2fe" stroke-width="2.5"/>
+      <circle cx="46" cy="46" r="4" fill="#fde047"/>
+      <circle cx="74" cy="54" r="3.5" fill="#fde047"/>
+      <circle cx="48" cy="62" r="3" fill="#fde047"/>
+      <!-- Cozy Pajama Pants -->
+      <path d="M38 78 H82 L86 108 H65 L60 92 L55 108 H34 Z" fill="#818cf8" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="46" cy="92" r="3" fill="#fde047"/>
+      <circle cx="74" cy="96" r="3" fill="#fde047"/>
+    </svg>`
+};
+
+// 3. ROUTINES
 const ROUTINES = {
   morning: {
-    subtitle: "Morgen-Einsatz: Schritt für Schritt bereit für die Kita!",
     themeColor: "#0ea5e9",
-    celebrationTitle: "Morgen-Einsatz komplett geschafft!",
-    celebrationText: "Roooaaar! Alle Morgen-Dinos jubeln dir zu! Jetzt ab in die Kita zum großen Abenteuer!",
     celebrationSpeech: "Roaaar! Super gemacht! Alle Morgen-Aufgaben sind fertig! Du bist ein echter Dino-Superheld! Ab in die Kita!",
     celebrationAudio: "./audio/morning-finale.mp3",
     tasks: [
       {
         id: "m-klo",
-        title: "Aufs Klo gehen",
-        icon: "🚽",
+        title: "Aufs Klo",
+        activity: "klo",
         dino: "platschi",
         prompt: "Platsch-Alarm! Schnell aufs Klo, dann bist du turbo-bereit für den Tag!",
         alertText: "Dino-Ruf! Hallo, hier ist Platschi! Es ist Zeit, aufs Klo zu gehen! Auf geht's!",
@@ -205,7 +334,7 @@ const ROUTINES = {
       {
         id: "m-umziehen",
         title: "Umziehen",
-        icon: "👕",
+        activity: "umziehen",
         dino: "flitzi",
         prompt: "Turbo-Flitz! Rein in deine coolen Klamotten – zack, zack!",
         alertText: "Dino-Ruf! Hier ist Flitzi! Es ist Zeit zum Umziehen! Wer ist schneller als ein Blitz-Dino?",
@@ -214,7 +343,7 @@ const ROUTINES = {
       {
         id: "m-fruehstueck",
         title: "Frühstücken",
-        icon: "🥣",
+        activity: "fruehstueck",
         dino: "mampfi",
         prompt: "Mampf-Power! Ein voller Dino-Bauch gibt dir heute Riesen-Kraft!",
         alertText: "Dino-Ruf! Hier ist Mampfi! Es ist Zeit zum Frühstücken! Laden wir deine Dino-Energie auf!",
@@ -223,7 +352,7 @@ const ROUTINES = {
       {
         id: "m-zaehne",
         title: "Zähne putzen",
-        icon: "🪥",
+        activity: "zaehne",
         dino: "funkel",
         hasBrushTimer: true,
         prompt: "Glitzer-Alarm! Bürsten wir zusammen alle Karius-Monster weg!",
@@ -233,7 +362,7 @@ const ROUTINES = {
       {
         id: "m-haare",
         title: "Haare kämmen",
-        icon: "🪮",
+        activity: "haare",
         dino: "wuschel",
         prompt: "Kamm-Check! Einmal schick machen für deine coole Dino-Frisur!",
         alertText: "Dino-Ruf! Hier ist Wuschel! Es ist Zeit zum Haare kämmen! Machen wir dich super schick!",
@@ -241,8 +370,8 @@ const ROUTINES = {
       },
       {
         id: "m-kita",
-        title: "Anziehen für Kita",
-        icon: "🎒",
+        title: "Kita",
+        activity: "kita",
         dino: "rexi",
         prompt: "Einsatz für die Kita! Jacke, Schuhe, Rucksack – los geht das Abenteuer!",
         alertText: "Dino-Ruf! Hier ist Rexi! Es ist Zeit, dich für die Kita anzuziehen! Jacke und Schuhe warten schon!",
@@ -251,17 +380,14 @@ const ROUTINES = {
     ]
   },
   evening: {
-    subtitle: "Abend-Einsatz: Gemütlich fertig machen fürs Bett!",
     themeColor: "#1e1b4b",
-    celebrationTitle: "Abend-Einsatz geschafft – Gute Nacht!",
-    celebrationText: "Schlummi und das ganze Dino-Team wünschen dir wunderschöne Dino-Träume!",
     celebrationSpeech: "Wunderbar gemacht! Alle Abend-Aufgaben sind fertig! Kuschel dich ein und träum süß von den Dinos. Gute Nacht!",
     celebrationAudio: "./audio/evening-finale.mp3",
     tasks: [
       {
         id: "e-klo",
-        title: "Aufs Klo gehen",
-        icon: "🚽",
+        title: "Aufs Klo",
+        activity: "klo",
         dino: "platschi",
         prompt: "Abend-Platsch! Noch einmal schnell aufs Klo vor dem Schlafengehen!",
         alertText: "Abend-Dino-Ruf! Hier ist Platschi! Es ist Zeit, noch einmal aufs Klo zu gehen!",
@@ -269,8 +395,8 @@ const ROUTINES = {
       },
       {
         id: "e-schlafanzug",
-        title: "Schlafanzug anziehen",
-        icon: "🛌",
+        title: "Schlafanzug",
+        activity: "schlafanzug",
         dino: "schlummi",
         prompt: "Kuschel-Einsatz! Rein in deinen super gemütlichen Schlafanzug!",
         alertText: "Kuschel-Dino-Ruf! Hier ist Schlummi! Es ist Zeit, den Schlafanzug anzuziehen!",
@@ -279,7 +405,7 @@ const ROUTINES = {
       {
         id: "e-zaehne",
         title: "Zähne putzen",
-        icon: "🪥",
+        activity: "zaehne",
         dino: "funkel",
         hasBrushTimer: true,
         prompt: "Abend-Glitzer! Putzen wir die Zähne blitzeblank für die ganze Nacht!",
@@ -291,7 +417,7 @@ const ROUTINES = {
 };
 
 // =============================================================================
-// STATE & LOCAL STORAGE
+// STATE & STORAGE
 // =============================================================================
 const STORAGE_KEY = "dino_retter_pwa_v1";
 
@@ -347,6 +473,17 @@ let audioCtx = null;
 const voicePlayer = new Audio();
 voicePlayer.preload = "auto";
 voicePlayer.playsInline = true;
+
+function setSpeakingUI(isSpeaking) {
+  const btn = document.getElementById("spotlight-dino-btn");
+  if (!btn) return;
+  btn.classList.toggle("is-speaking", isSpeaking);
+}
+
+voicePlayer.addEventListener("play", () => setSpeakingUI(true));
+voicePlayer.addEventListener("ended", () => setSpeakingUI(false));
+voicePlayer.addEventListener("pause", () => setSpeakingUI(false));
+voicePlayer.addEventListener("error", () => setSpeakingUI(false));
 
 function unlockAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -406,7 +543,6 @@ function playDinoAlertFanfare() {
     playTone(audioCtx, f, t, d, "triangle", 0.24);
     playTone(audioCtx, f * 0.5, t, d, "sine", 0.12);
   });
-  // Playful cartoon dino roar
   const now = audioCtx.currentTime + 1.02;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -450,6 +586,7 @@ function stopVoice() {
     voicePlayer.pause();
     voicePlayer.currentTime = 0;
   } catch (e) {}
+  setSpeakingUI(false);
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
@@ -506,10 +643,10 @@ const CONFETTI_COLORS = [
   "#0ea5e9", "#8b5cf6", "#ec4899", "#14b8a6"
 ];
 
-function burstConfetti(x, y, count = 75, spread = 1.05) {
+function burstConfetti(x, y, count = 80, spread = 1.1) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = (3.2 + Math.random() * 9.5) * spread;
+    const speed = (3.4 + Math.random() * 9.5) * spread;
     particles.push({
       x,
       y,
@@ -532,7 +669,7 @@ function launchGrandConfetti() {
   const h = window.innerHeight;
   burstConfetti(w * 0.25, h * 0.45, 85, 1.25);
   setTimeout(() => burstConfetti(w * 0.75, h * 0.45, 85, 1.25), 220);
-  setTimeout(() => burstConfetti(w * 0.5, h * 0.3, 110, 1.4), 450);
+  setTimeout(() => burstConfetti(w * 0.5, h * 0.3, 115, 1.4), 450);
 }
 
 function animateConfetti() {
@@ -599,115 +736,103 @@ function render() {
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) metaTheme.setAttribute("content", routine.themeColor);
 
-  document.getElementById("brand-icon").textContent = state.mode === "morning" ? "☀️" : "🌙";
-  document.getElementById("mode-subtitle").textContent = routine.subtitle;
+  // Sun / Moon Mode Tabs
+  document.getElementById("tab-morning").className = "mode-tab" + (state.mode === "morning" ? " active-morning" : "");
+  document.getElementById("tab-evening").className = "mode-tab" + (state.mode === "evening" ? " active-evening" : "");
 
-  // Tabs
-  const tabMorning = document.getElementById("tab-morning");
-  const tabEvening = document.getElementById("tab-evening");
-  tabMorning.className = "mode-tab" + (state.mode === "morning" ? " active-morning" : "");
-  tabEvening.className = "mode-tab" + (state.mode === "evening" ? " active-evening" : "");
-
-  // Sound toggle
+  // Sound Icon
   document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
-  document.getElementById("sound-label").textContent = state.soundEnabled ? "Ton an" : "Ton aus";
 
-  // Stars
+  // Big Glowing Stars
   document.getElementById("star-row").innerHTML = tasks
     .map(t => `<span class="star ${state.completed[t.id] ? "on" : "off"}">⭐</span>`)
     .join("");
-  document.getElementById("progress-text").textContent = `${doneCount} / ${tasks.length} Sterne`;
 
-  // Spotlight
+  // Spotlight Visual Stage
   const spotTask = getSpotlightTask();
   const spotDino = DINOS[spotTask.dino];
   document.getElementById("spotlight-dino-svg").innerHTML = spotDino.svg;
-  const namePill = document.getElementById("spotlight-dino-name");
-  namePill.textContent = spotDino.name;
-  namePill.style.background = spotDino.color;
+  document.getElementById("spotlight-dino-btn").style.background = spotDino.softBg;
+  document.getElementById("spotlight-dino-btn").style.borderColor = spotDino.color;
 
-  const spotTag = document.getElementById("spotlight-tag");
+  const spotScene = document.getElementById("spotlight-activity-svg");
   if (allDone) {
-    spotTag.textContent = "🏆 Alle Einsätze geschafft!";
-    spotTag.style.background = "rgba(34, 197, 94, 0.2)";
-    spotTag.style.color = state.mode === "evening" ? "#4ade80" : "#15803d";
+    spotScene.innerHTML = `<span style="font-size:3rem;">🏆</span>`;
   } else {
-    spotTag.textContent = `⭐ Nächster Einsatz: ${spotTask.title}`;
-    spotTag.style.background = spotDino.softBg;
-    spotTag.style.color = spotDino.color;
+    spotScene.innerHTML = ACTIVITIES[spotTask.activity];
   }
 
   const speechText = customSpeechOverride || (allDone ? routine.celebrationSpeech : spotTask.prompt);
   document.getElementById("spotlight-speech").textContent = `„${speechText}“`;
 
-  // Grid Cards
+  // Big Icon-First Routine Cards
   const grid = document.getElementById("tasks-grid");
   grid.innerHTML = tasks.map((task, idx) => {
     const dino = DINOS[task.dino];
     const done = !!state.completed[task.id];
     const isNext = !done && nextUndone && nextUndone.id === task.id;
     const isBrushingThis = brushTaskId === task.id && brushSecondsLeft > 0;
-    const brushPct = isBrushingThis ? Math.round(((120 - brushSecondsLeft) / 120) * 100) : 0;
+    const brushPct = isBrushingThis ? Math.min(100, Math.max(4, Math.round(((120 - brushSecondsLeft) / 120) * 100))) : 0;
     const brushMin = String(Math.floor(brushSecondsLeft / 60));
     const brushSec = String(brushSecondsLeft % 60).padStart(2, "0");
 
     return `
       <article id="card-${task.id}" class="task-card ${done ? "is-done" : ""} ${isNext ? "is-next" : ""}" style="border-color: ${done ? "#22c55e" : isNext ? dino.color : "var(--border)"};">
+        <!-- Minimal Header: Step Dot + Subtle Parent Hint + 🎺 Trigger -->
         <div class="card-top">
-          <div class="step-meta">
+          <div class="step-badge">
             <span class="step-num" style="background: ${done ? "#22c55e" : dino.softBg}; color: ${done ? "#ffffff" : dino.color};">
               ${done ? "✓" : idx + 1}
             </span>
-            <span class="dino-label">${dino.name} · ${dino.role}</span>
+            <span class="parent-hint">${task.title}</span>
           </div>
-          <div class="card-top-right">
-            <button class="card-call-btn" type="button" onclick="triggerTimeAlert('${task.id}')" title="Es ist Zeit für ${task.title}!">🎺</button>
-            <span class="task-emoji" aria-hidden="true">${task.icon}</span>
-          </div>
+          <button class="card-call-btn" type="button" onclick="triggerTimeAlert('${task.id}')" aria-label="Es ist Zeit für ${task.title}" title="Es ist Zeit für ${task.title}!">🎺</button>
         </div>
 
-        <div class="card-middle">
-          <button class="card-dino-btn" type="button" onclick="tapDino('${task.id}')" style="background: ${dino.softBg};" aria-label="${dino.name} sprechen lassen">
-            <div id="dino-svg-${task.id}" class="card-dino-svg ${done ? "" : "anim-float"}">${dino.svg}</div>
-          </button>
-          <div class="card-title-wrap">
-            <h3 class="card-title">${task.title}</h3>
-            <p class="card-status">${done ? "Geschafft! ⭐" : isNext ? "Jetzt dran!" : "Tippe den Dino an!"}</p>
-          </div>
-        </div>
+        <!-- Giant Visual Picture Stage: Dino + Unmistakable Activity Illustration -->
+        <button class="card-stage" type="button" onclick="tapDino('${task.id}')" style="background: ${dino.softBg};" aria-label="${dino.name} – ${task.title}">
+          <div id="dino-svg-${task.id}" class="stage-dino ${done ? "" : "anim-float"}">${dino.svg}</div>
+          <div class="stage-activity">${ACTIVITIES[task.activity]}</div>
+          ${done ? `
+            <div class="done-stamp">
+              <div class="done-stamp-circle">✓</div>
+            </div>
+          ` : ""}
+        </button>
 
+        <!-- Visual 2-Minute Toothbrushing Timer (animated moving toothbrush!) -->
         ${task.hasBrushTimer && !done ? `
           <div class="brush-box">
-            <div class="brush-head">
-              <span>🪥 2-Min Zahnputz-Timer</span>
-              ${isBrushingThis ? `<span class="brush-time" style="color:${dino.color};">${brushMin}:${brushSec}</span>` : ""}
-            </div>
             ${isBrushingThis ? `
-              <div class="brush-bar-track"><div class="brush-bar-fill" style="width:${brushPct}%;"></div></div>
-              <button class="brush-btn" type="button" style="background:var(--surface-strong); color:var(--text); border:1.5px solid var(--border);" onclick="stopBrushTimer()">⏹ Timer stoppen</button>
+              <div class="brush-track-wrap">
+                <div class="brush-bar-track"><div class="brush-bar-fill" style="width:${brushPct}%;"></div></div>
+                <span class="brush-runner" style="left:${brushPct}%;">🪥</span>
+              </div>
+              <div class="brush-row">
+                <span class="brush-time-mini">⏳ ${brushMin}:${brushSec}</span>
+                <button class="brush-btn" type="button" style="background:var(--surface-strong); color:var(--text); border:1.5px solid var(--border); flex:0 0 64px;" onclick="stopBrushTimer()" aria-label="Timer stoppen">⏹</button>
+              </div>
             ` : `
-              <button class="brush-btn" type="button" style="background:${dino.softBg}; color:${dino.color};" onclick="startBrushTimer('${task.id}')">▶ Zahnputz-Timer starten (2 Min)</button>
+              <button class="brush-btn" type="button" style="background:${dino.softBg}; color:${dino.color};" onclick="startBrushTimer('${task.id}')" aria-label="2 Minuten Zahnputz-Timer starten">
+                <span>🪥</span>
+                <span>⏳</span>
+                <span>▶️</span>
+              </button>
             `}
           </div>
         ` : ""}
 
-        <button class="done-btn ${done ? "checked" : ""}" type="button" style="${done ? "" : `background:${dino.color}; color:#ffffff;`}" onclick="toggleTask('${task.id}', event)">
-          <span>${done ? "✅" : "⭐"}</span>
-          <span>Gemacht!</span>
+        <!-- Giant Kid-Friendly Visual Done Button -->
+        <button class="done-btn ${done ? "checked" : ""}" type="button" style="${done ? "" : `background:${dino.color}; color:#ffffff;`}" onclick="toggleTask('${task.id}', event)" aria-label="${task.title} erledigt">
+          ${done ? "<span>✅</span><span>⭐</span>" : "<span>👍</span><span>✓</span>"}
         </button>
       </article>
     `;
   }).join("");
 
-  // Celebration banner
+  // Grand Celebration Banner
   const banner = document.getElementById("celebration-banner");
-  if (allDone) {
-    banner.classList.add("visible");
-    document.getElementById("celebration-title").textContent = routine.celebrationTitle;
-    document.getElementById("celebration-text").textContent = routine.celebrationText;
-  } else {
-    banner.classList.remove("visible");
-  }
+  banner.classList.toggle("visible", allDone);
 }
 
 // =============================================================================
@@ -784,7 +909,6 @@ function toggleTask(taskId, evt) {
     return;
   }
 
-  // Mark as DONE!
   state.completed[taskId] = true;
   if (brushTaskId === taskId) stopBrushTimer(true);
   saveState();
@@ -821,7 +945,7 @@ function toggleTask(taskId, evt) {
     playVoiceClip(routine.celebrationAudio, routine.celebrationSpeech, 450);
   } else {
     playSuccessChime();
-    burstConfetti(cx, cy, 80, 1.1);
+    burstConfetti(cx, cy, 85, 1.15);
     playVoiceClip(`./audio/${task.id}-done.mp3`, task.doneSpeech, 320);
 
     setTimeout(() => {
@@ -980,16 +1104,16 @@ function updateReminderUI() {
     val.textContent = `${m}:${s}`;
     pill.classList.add("visible");
     cancelBtn.style.display = "inline-flex";
-    hint.textContent = `⏰ Dino-Ruf startet in ${m}:${s}!`;
+    hint.textContent = `⏰ ${m}:${s}`;
   } else {
     pill.classList.remove("visible");
     cancelBtn.style.display = "none";
-    hint.textContent = "⏱️ Dino-Ruf verzögert auslösen:";
+    hint.textContent = "⏱️";
   }
 }
 
 // =============================================================================
-// INIT & SERVICE WORKER (100% Offline Support on iPad)
+// INIT & SERVICE WORKER
 // =============================================================================
 loadState();
 render();

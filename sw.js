@@ -1,4 +1,4 @@
-const CACHE_NAME = "dino-retter-v1";
+const CACHE_NAME = "dino-retter-v2";
 
 const ASSETS = [
   "./",
@@ -59,6 +59,31 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isAppShell =
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith("/");
+
+  if (isAppShell) {
+    // Network-first for HTML/CSS/JS so updates show up immediately on iPad
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for MP3 voices & icons
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

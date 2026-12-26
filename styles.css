@@ -1,36 +1,33 @@
 :root {
   --font-rounded: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", system-ui, -apple-system, sans-serif;
-  --radius-xl: 28px;
+  --radius-xl: 30px;
   --radius-lg: 22px;
-  --radius-md: 16px;
-  --shadow-soft: 0 10px 28px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --shadow-card: 0 12px 30px -10px rgba(15, 23, 42, 0.14);
+  --shadow-soft: 0 10px 28px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 14px 32px -10px rgba(15, 23, 42, 0.16);
 }
 
-/* Morning Theme (Default) */
+/* Morning Theme */
 body.mode-morning {
   --bg-gradient: linear-gradient(160deg, #bae6fd 0%, #e0f2fe 45%, #fef3c7 100%);
-  --surface: rgba(255, 255, 255, 0.92);
+  --surface: rgba(255, 255, 255, 0.94);
   --surface-strong: #ffffff;
   --surface-subtle: #f1f5f9;
-  --border: rgba(148, 163, 184, 0.32);
+  --border: rgba(148, 163, 184, 0.34);
   --text: #0f172a;
-  --text-muted: #475569;
+  --text-muted: #64748b;
   --tab-bg: #e2e8f0;
-  --bubble-bg: #f8fafc;
 }
 
 /* Evening Cozy Night Theme */
 body.mode-evening {
   --bg-gradient: linear-gradient(160deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
-  --surface: rgba(30, 41, 59, 0.88);
+  --surface: rgba(30, 41, 59, 0.9);
   --surface-strong: #1e293b;
   --surface-subtle: rgba(15, 23, 42, 0.65);
-  --border: rgba(148, 163, 184, 0.24);
+  --border: rgba(148, 163, 184, 0.25);
   --text: #f8fafc;
-  --text-muted: #cbd5e1;
-  --tab-bg: rgba(15, 23, 42, 0.65);
-  --bubble-bg: rgba(15, 23, 42, 0.58);
+  --text-muted: #94a3b8;
+  --tab-bg: rgba(15, 23, 42, 0.7);
 }
 
 * {
@@ -52,7 +49,7 @@ html, body {
   transition: background 0.5s ease, color 0.3s ease;
 }
 
-/* Twinkling Night Stars (visible in Evening mode) */
+/* Twinkling Night Stars */
 .night-stars {
   position: fixed;
   inset: 0;
@@ -61,15 +58,15 @@ html, body {
   opacity: 0;
   transition: opacity 0.6s ease;
   background-image:
-    radial-gradient(2px 2px at 12% 18%, rgba(254, 240, 138, 0.9), transparent),
-    radial-gradient(2.5px 2.5px at 28% 8%, rgba(255, 255, 255, 0.85), transparent),
-    radial-gradient(2px 2px at 48% 15%, rgba(254, 240, 138, 0.8), transparent),
-    radial-gradient(3px 3px at 72% 10%, rgba(255, 255, 255, 0.9), transparent),
-    radial-gradient(2px 2px at 88% 22%, rgba(254, 240, 138, 0.85), transparent),
-    radial-gradient(2px 2px at 18% 46%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(2.5px 2.5px at 84% 54%, rgba(254, 240, 138, 0.7), transparent),
-    radial-gradient(2px 2px at 62% 76%, rgba(255, 255, 255, 0.6), transparent);
-  animation: twinkle 4s ease-in-out infinite alternate;
+    radial-gradient(2.5px 2.5px at 12% 18%, rgba(254, 240, 138, 0.95), transparent),
+    radial-gradient(3px 3px at 28% 8%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2.5px 2.5px at 48% 15%, rgba(254, 240, 138, 0.85), transparent),
+    radial-gradient(3.5px 3.5px at 72% 10%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2.5px 2.5px at 88% 22%, rgba(254, 240, 138, 0.85), transparent),
+    radial-gradient(2px 2px at 18% 46%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(3px 3px at 84% 54%, rgba(254, 240, 138, 0.75), transparent),
+    radial-gradient(2.5px 2.5px at 62% 76%, rgba(255, 255, 255, 0.65), transparent);
+  animation: twinkle 3.6s ease-in-out infinite alternate;
 }
 
 body.mode-evening .night-stars {
@@ -88,30 +85,32 @@ body.mode-evening .night-stars {
 .app-shell {
   position: relative;
   z-index: 1;
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   padding:
-    max(14px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(28px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    max(12px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(26px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* Top Bar */
+/* ==========================================================================
+   TOP BAR (Big Sun/Moon + Glowing Stars + Icon Controls)
+   ========================================================================== */
 .top-bar {
   background: var(--surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 14px 18px;
+  padding: 10px 14px;
   box-shadow: var(--shadow-soft);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .top-row {
@@ -122,51 +121,124 @@ body.mode-evening .night-stars {
   gap: 12px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.mode-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 22px;
+  background: var(--tab-bg);
 }
 
-.brand-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
+.mode-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 68px;
+  height: 52px;
+  border-radius: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+}
+
+.mode-tab:active {
+  transform: scale(0.92);
+}
+
+.mode-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.mode-tab.active-morning {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  box-shadow: 0 5px 14px rgba(249, 115, 22, 0.4);
+}
+
+.mode-tab.active-evening {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  box-shadow: 0 5px 14px rgba(99, 102, 241, 0.45);
+}
+
+/* Giant Star Row */
+.star-progress {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 180px;
 }
 
-body.mode-morning .brand-icon {
-  background: linear-gradient(135deg, #fbbf24, #f97316);
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 2rem;
 }
 
-body.mode-evening .brand-icon {
-  background: linear-gradient(135deg, #6366f1, #312e81);
+.star {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
 }
 
-.brand h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+.star.off {
+  opacity: 0.24;
+  filter: grayscale(1);
+  transform: scale(0.88);
 }
 
-.brand-sub {
-  margin: 2px 0 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
+.star.on {
+  transform: scale(1.18);
+  filter: drop-shadow(0 3px 8px rgba(250, 204, 21, 0.55));
 }
 
 .top-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
+}
+
+.icon-pill {
+  appearance: none;
+  border: 2px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.icon-pill:active {
+  transform: scale(0.9);
+}
+
+/* Parent Countdown Drawer */
+.timer-drawer {
+  display: none;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--border);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.timer-drawer.open {
+  display: flex;
+  animation: popIn 0.22s ease;
+}
+
+.timer-buttons {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -176,133 +248,15 @@ body.mode-evening .brand-icon {
   background: var(--surface-subtle);
   color: var(--text);
   font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  padding: 9px 15px;
   border-radius: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
 }
 
 .pill-btn:active {
-  transform: scale(0.94);
-}
-
-.mode-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1.5px solid var(--border);
-}
-
-.mode-tabs {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 18px;
-  background: var(--tab-bg);
-}
-
-.mode-tab {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.98rem;
-  font-weight: 900;
-  padding: 10px 22px;
-  border-radius: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform 0.14s ease, background 0.25s ease, color 0.25s ease;
-}
-
-.mode-tab:active {
-  transform: scale(0.96);
-}
-
-.mode-tab.active-morning {
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
-}
-
-.mode-tab.active-evening {
-  background: linear-gradient(135deg, #6366f1, #4338ca);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-}
-
-.star-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.stars {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 1.5rem;
-}
-
-.star {
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
-}
-
-.star.off {
-  opacity: 0.28;
-  filter: grayscale(1);
-}
-
-.star.on {
-  transform: scale(1.12);
-}
-
-.progress-label {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Quick Timer Drawer (Optional Parent Tool) */
-.timer-drawer {
-  display: none;
-  padding-top: 12px;
-  border-top: 1.5px solid var(--border);
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.timer-drawer.open {
-  display: flex;
-  animation: popIn 0.25s ease;
-}
-
-.timer-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.timer-hint {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  transform: scale(0.93);
 }
 
 .btn-danger {
@@ -311,97 +265,116 @@ body.mode-evening .brand-icon {
   border-color: #dc2626;
 }
 
-/* Spotlight Stage */
+.timer-hint {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   VISUAL SPOTLIGHT BAR (Talking Dino + Current Activity Picture + 🎺 Trigger)
+   ========================================================================== */
 .spotlight {
   background: var(--surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid var(--border);
+  border: 2.5px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 16px 20px;
+  padding: 12px 16px;
   box-shadow: var(--shadow-soft);
   display: flex;
   align-items: center;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .spotlight-dino-btn {
   appearance: none;
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border-radius: 26px;
-  border: 2px solid var(--border);
+  border: 2.5px solid var(--border);
   background: var(--surface-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  padding: 6px;
+  padding: 4px;
   transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .spotlight-dino-btn:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
+}
+
+.spotlight-dino-btn.is-speaking {
+  animation: speakPulse 0.9s ease-in-out infinite;
 }
 
 .spotlight-dino-wrap {
-  width: 96px;
-  height: 96px;
+  width: 84px;
+  height: 84px;
 }
 
-.dino-name-pill {
+.speak-badge {
   position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 12px;
+  bottom: -6px;
+  right: -6px;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 900;
+  background: #38bdf8;
   color: #ffffff;
-  white-space: nowrap;
+  border: 2.5px solid var(--surface-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
-.spotlight-body {
+.spotlight-visual {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.spotlight-scene {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  padding: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-caption-wrap {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.spotlight-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.spotlight-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  gap: 4px;
 }
 
 .countdown-pill {
   display: none;
+  align-self: flex-start;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: #f59e0b;
   color: #0f172a;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -410,58 +383,70 @@ body.mode-evening .brand-icon {
   display: inline-flex;
 }
 
-.speech-bubble {
-  background: var(--bubble-bg);
-  border: 1.5px solid var(--border);
-  border-radius: 18px;
-  padding: 12px 16px;
-  font-size: 1.08rem;
-  font-weight: 800;
-  line-height: 1.35;
+/* Small subtle caption for parents so kid focuses on big icons */
+.speech-mini {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .spotlight-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-shrink: 0;
 }
 
 .trigger-btn {
   appearance: none;
   border: none;
-  border-radius: 16px;
-  padding: 12px 20px;
+  border-radius: 24px;
+  height: 78px;
+  padding: 0 24px;
   font-family: inherit;
-  font-size: 1rem;
-  font-weight: 900;
-  color: #ffffff;
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.34);
+  background: linear-gradient(135deg, #fbbf24, #ea580c);
+  box-shadow: 0 8px 22px rgba(234, 88, 12, 0.38);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .trigger-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.92);
 }
 
-/* Task Cards Grid (Optimized for iPad Landscape 3-col, Portrait 2-col, Phone 1-col) */
+.trigger-icon {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.trigger-wave {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   ICON-FIRST ROUTINE CARDS GRID (iPad Landscape 3x2, Portrait 2x3)
+   ========================================================================== */
 .tasks-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
 }
 
-@media (min-width: 620px) {
+@media (min-width: 600px) {
   .tasks-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 920px) {
+@media (min-width: 900px) {
   .tasks-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -471,19 +456,20 @@ body.mode-evening .brand-icon {
   background: var(--surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 2.5px solid var(--border);
+  border: 3px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 16px;
+  padding: 14px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, opacity 0.25s ease;
 }
 
 .task-card.is-next {
-  animation: pulseRing 2.1s infinite;
+  animation: pulseRing 2s infinite;
 }
 
 .task-card.is-done {
@@ -497,208 +483,219 @@ body.mode-evening .brand-icon {
   gap: 8px;
 }
 
-.step-meta {
-  display: flex;
+.step-badge {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
 }
 
 .step-num {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 900;
-  flex-shrink: 0;
 }
 
-.dino-label {
+.parent-hint {
   font-size: 0.78rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-top-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.task-emoji {
-  font-size: 1.65rem;
-  line-height: 1;
+  opacity: 0.85;
 }
 
 .card-call-btn {
   appearance: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
   background: var(--surface-subtle);
-  font-size: 1rem;
+  font-size: 1.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.15s ease;
+  transition: transform 0.14s ease;
 }
 
 .card-call-btn:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
-.card-middle {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.card-dino-btn {
+/* Big Visual Stage: Dino Buddy + HUGE Activity Illustration */
+.card-stage {
   appearance: none;
-  width: 92px;
-  height: 92px;
-  border-radius: 22px;
-  border: 1.5px solid var(--border);
-  display: flex;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 12px 10px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
   align-items: center;
-  justify-content: center;
-  padding: 4px;
-  flex-shrink: 0;
+  justify-items: center;
+  gap: 8px;
   cursor: pointer;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
   transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.card-dino-btn:active {
-  transform: scale(0.92);
+.card-stage:active {
+  transform: scale(0.96);
 }
 
-.card-dino-svg {
-  width: 82px;
-  height: 82px;
+.stage-dino {
+  width: 104px;
+  height: 104px;
 }
 
-.card-title-wrap {
-  flex: 1;
-  min-width: 0;
+.stage-activity {
+  width: 118px;
+  height: 118px;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.12));
 }
 
-.card-title {
-  margin: 0;
-  font-size: 1.28rem;
+.task-card.is-done .stage-dino,
+.task-card.is-done .stage-activity {
+  opacity: 0.55;
+}
+
+/* Done Stamp Overlay on Visual Stage */
+.done-stamp {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 197, 94, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.done-stamp-circle {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #ffffff;
+  border: 4px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.7rem;
   font-weight: 900;
-  line-height: 1.2;
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.task-card.is-done .card-title {
-  text-decoration: line-through;
-  opacity: 0.65;
-}
-
-.card-status {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-/* Toothbrushing Timer Box */
+/* Visual 2-Minute Toothbrushing Progress Bar (No reading needed!) */
 .brush-box {
   background: var(--surface-subtle);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.brush-head {
+.brush-track-wrap {
+  position: relative;
+  height: 28px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--text-muted);
-}
-
-.brush-time {
-  font-size: 0.95rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
 }
 
 .brush-bar-track {
   width: 100%;
-  height: 10px;
+  height: 14px;
   border-radius: 999px;
   background: var(--surface-strong);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
 }
 
 .brush-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8, #8b5cf6);
+  background: linear-gradient(90deg, #38bdf8, #8b5cf6, #facc15);
   transition: width 0.5s linear;
+}
+
+.brush-runner {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.55rem;
+  transition: left 0.5s linear;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.brush-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .brush-btn {
   appearance: none;
   border: none;
-  border-radius: 12px;
-  padding: 9px 12px;
+  border-radius: 14px;
+  height: 44px;
+  padding: 0 14px;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 1.25rem;
   font-weight: 900;
-  cursor: pointer;
-  width: 100%;
-  transition: transform 0.14s ease;
-}
-
-.brush-btn:active {
-  transform: scale(0.96);
-}
-
-/* Big Kid-Friendly Done Button */
-.done-btn {
-  appearance: none;
-  border: none;
-  border-radius: 18px;
-  min-height: 54px;
-  padding: 12px 16px;
-  font-family: inherit;
-  font-size: 1.12rem;
-  font-weight: 900;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   cursor: pointer;
+  flex: 1;
+}
+
+.brush-btn:active {
+  transform: scale(0.95);
+}
+
+.brush-time-mini {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Giant Icon-Only Done Button (👍 / ⭐ ✓) */
+.done-btn {
+  appearance: none;
+  border: none;
+  border-radius: 20px;
+  height: 62px;
+  font-family: inherit;
+  font-size: 2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
   width: 100%;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 7px 16px rgba(15, 23, 42, 0.16);
   transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .done-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.93);
 }
 
 .done-btn.checked {
   background: rgba(34, 197, 94, 0.18) !important;
   color: #16a34a !important;
-  border: 2px solid #22c55e;
+  border: 2.5px solid #22c55e;
   box-shadow: none;
 }
 
@@ -706,15 +703,15 @@ body.mode-evening .done-btn.checked {
   color: #4ade80 !important;
 }
 
-/* Grand Celebration Card */
+/* Giant Celebration Card */
 .celebration {
   display: none;
   text-align: center;
   border-radius: var(--radius-xl);
-  border: 2.5px solid #22c55e;
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(250, 204, 21, 0.22));
+  border: 3px solid #22c55e;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(250, 204, 21, 0.24));
   backdrop-filter: blur(12px);
-  padding: 26px 20px;
+  padding: 24px 18px;
   box-shadow: var(--shadow-soft);
 }
 
@@ -724,57 +721,63 @@ body.mode-evening .done-btn.checked {
 }
 
 .celebration-emoji {
-  font-size: 3.4rem;
-  line-height: 1.1;
-}
-
-.celebration h2 {
-  margin: 8px 0 6px;
-  font-size: 1.8rem;
-  font-weight: 900;
-}
-
-.celebration p {
-  margin: 0 auto 16px;
-  max-width: 520px;
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 3.8rem;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
 }
 
 .celebration-actions {
+  margin-top: 16px;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .celebration-btn {
   appearance: none;
   border: none;
-  border-radius: 16px;
-  padding: 13px 22px;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 900;
-  color: #ffffff;
+  border-radius: 22px;
+  height: 66px;
+  padding: 0 28px;
+  font-size: 1.9rem;
   background: linear-gradient(135deg, #22c55e, #16a34a);
-  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.38);
   cursor: pointer;
 }
 
-/* Mobile Stacking for Spotlight */
+.celebration-reset-btn {
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  width: 66px;
+  height: 66px;
+  font-size: 1.9rem;
+  background: var(--surface-strong);
+  cursor: pointer;
+}
+
+/* Mobile Responsive Tweaks */
 @media (max-width: 640px) {
   .spotlight {
-    flex-direction: column;
-    text-align: center;
-  }
-  .spotlight-meta,
-  .spotlight-actions {
+    flex-wrap: wrap;
     justify-content: center;
   }
-  .mode-tabs {
+  .spotlight-visual {
+    justify-content: center;
+  }
+  .speech-mini {
+    display: none;
+  }
+  .trigger-btn {
     width: 100%;
+    height: 64px;
+  }
+  .spotlight-actions {
+    width: 100%;
+  }
+  .stars {
+    font-size: 1.65rem;
   }
 }
 
@@ -801,9 +804,14 @@ body.mode-evening .done-btn.checked {
 }
 
 @keyframes pulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
-  70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+  70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
   100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+@keyframes speakPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); transform: scale(1.04); }
 }
 
 @keyframes alarmShake {
@@ -816,8 +824,8 @@ body.mode-evening .done-btn.checked {
 }
 
 @keyframes popIn {
-  0% { transform: scale(0.9); opacity: 0; }
-  70% { transform: scale(1.03); opacity: 1; }
+  0% { transform: scale(0.85); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
 
