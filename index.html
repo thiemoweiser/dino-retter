@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Die Dino-Retter – Tagesroutine</title>
+
+  <!-- PWA & iPadOS Home Screen Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0ea5e9" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dino-Retter" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="mode-morning">
+  <div class="night-stars" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Header & Mode Switcher -->
+    <header class="top-bar">
+      <div class="top-row">
+        <div class="brand">
+          <div class="brand-icon" id="brand-icon">☀️</div>
+          <div>
+            <h1>Die Dino-Retter</h1>
+            <p class="brand-sub" id="mode-subtitle">Morgen-Einsatz: Schritt für Schritt bereit für die Kita!</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-sound" class="pill-btn" type="button" onclick="toggleSound()">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Ton an</span>
+          </button>
+          <button id="btn-timer-toggle" class="pill-btn" type="button" onclick="toggleTimerDrawer()">
+            <span>⏱️</span>
+            <span>Kurz-Timer</span>
+          </button>
+          <button class="pill-btn" type="button" onclick="resetCurrentMode()">
+            <span>🔄</span>
+            <span>Neu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mode-row">
+        <div class="mode-tabs" role="tablist" aria-label="Tageszeit wählen">
+          <button id="tab-morning" class="mode-tab active-morning" type="button" role="tab" onclick="switchMode('morning')">
+            <span>☀️</span>
+            <span>Morgen</span>
+          </button>
+          <button id="tab-evening" class="mode-tab" type="button" role="tab" onclick="switchMode('evening')">
+            <span>🌙</span>
+            <span>Abend</span>
+          </button>
+        </div>
+
+        <div class="star-progress" aria-label="Gesammelte Dino-Sterne">
+          <div class="stars" id="star-row"></div>
+          <span class="progress-label" id="progress-text">0 / 6</span>
+        </div>
+      </div>
+
+      <!-- Optional Quick Countdown Drawer for Parents -->
+      <div id="timer-drawer" class="timer-drawer">
+        <span class="timer-hint" id="timer-hint">⏱️ Dino-Ruf verzögert auslösen:</span>
+        <div class="timer-buttons">
+          <button class="pill-btn" type="button" onclick="startReminderTimer(10)">10 Sek</button>
+          <button class="pill-btn" type="button" onclick="startReminderTimer(120)">2 Min</button>
+          <button class="pill-btn" type="button" onclick="startReminderTimer(300)">5 Min</button>
+          <button class="pill-btn" type="button" onclick="startReminderTimer(600)">10 Min</button>
+          <button id="btn-cancel-timer" class="pill-btn btn-danger" type="button" style="display:none" onclick="cancelReminderTimer()">Stopp</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Active Dino Spotlight & Parent Trigger Bar -->
+    <section id="spotlight-card" class="spotlight">
+      <button class="spotlight-dino-btn" type="button" onclick="speakSpotlight()" aria-label="Dino sprechen lassen">
+        <div class="spotlight-dino-wrap anim-float" id="spotlight-dino-svg"></div>
+        <span class="dino-name-pill" id="spotlight-dino-name">Platschi</span>
+      </button>
+
+      <div class="spotlight-body">
+        <div class="spotlight-meta">
+          <span class="spotlight-tag" id="spotlight-tag">⭐ Nächster Einsatz</span>
+          <span class="countdown-pill" id="countdown-pill">⏰ Dino-Ruf in <span id="countdown-value">00:10</span></span>
+        </div>
+
+        <div class="speech-bubble" id="spotlight-speech">
+          „Platsch-Alarm! Schnell aufs Klo, dann bist du turbo-bereit für den Tag!“
+        </div>
+
+        <div class="spotlight-actions">
+          <button class="trigger-btn" type="button" onclick="triggerTimeAlert()">
+            <span>🎺</span>
+            <span>Es ist Zeit! (Dino-Ruf)</span>
+          </button>
+          <button class="pill-btn" type="button" onclick="speakSpotlight()">
+            <span>🗣️</span>
+            <span>Nochmal anhören</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Routine Cards Grid -->
+    <main id="tasks-grid" class="tasks-grid"></main>
+
+    <!-- All Done Celebration -->
+    <section id="celebration-banner" class="celebration">
+      <div class="celebration-emoji">🏆🦖✨</div>
+      <h2 id="celebration-title">Alle Dino-Einsätze geschafft!</h2>
+      <p id="celebration-text">Roooaaar! Alle Dinos jubeln dir zu!</p>
+      <div class="celebration-actions">
+        <button class="celebration-btn" type="button" onclick="replayGrandCelebration()">🎉 Nochmal Konfetti &amp; Jubel!</button>
+        <button class="pill-btn" type="button" onclick="resetCurrentMode()">🔄 Neue Runde starten</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

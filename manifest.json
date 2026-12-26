@@ -1,0 +1,26 @@
+{
+  "name": "Die Dino-Retter – Tagesroutine",
+  "short_name": "Dino-Retter",
+  "description": "Interaktive Morgen- und Abendroutine für Kinder mit sprechenden Dino-Helden, Konfetti und Einsatz-Alarm.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0ea5e9",
+  "theme_color": "#0ea5e9",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

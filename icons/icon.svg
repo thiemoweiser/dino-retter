@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="24%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#fde047" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <rect width="512" height="512" fill="url(#sun)"/>
+
+  <!-- Subtle Hill at Bottom -->
+  <ellipse cx="256" cy="495" rx="330" ry="110" fill="#22c55e"/>
+  <ellipse cx="256" cy="510" rx="310" ry="90" fill="#16a34a" opacity="0.45"/>
+
+  <!-- Sparkles -->
+  <path d="M98 112 L106 132 L126 140 L106 148 L98 168 L90 148 L70 140 L90 132 Z" fill="#fef08a"/>
+  <path d="M412 96 L418 112 L434 118 L418 124 L412 140 L406 124 L390 118 L406 112 Z" fill="#ffffff" opacity="0.92"/>
+  <circle cx="430" cy="210" r="10" fill="#fde047" opacity="0.85"/>
+  <circle cx="88" cy="240" r="8" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Cute Hero T-Rex "Rexi" centered with safe iOS icon padding -->
+  <g transform="translate(56, 54) scale(3.35)" filter="url(#shadow)">
+    <!-- Kita Backpack -->
+    <rect x="24" y="55" width="23" height="30" rx="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+    <rect x="28" y="68" width="15" height="10" rx="4" fill="#93c5fd"/>
+    <!-- Tail -->
+    <path d="M40 88 Q15 90 11 77 Q28 75 44 80 Z" fill="#dc2626"/>
+    <!-- Legs -->
+    <rect x="46" y="88" width="13" height="19" rx="6.5" fill="#dc2626"/>
+    <rect x="65" y="88" width="13" height="19" rx="6.5" fill="#ef4444"/>
+    <!-- Body -->
+    <ellipse cx="60" cy="78" rx="25" ry="21" fill="#ef4444"/>
+    <ellipse cx="66" cy="80" rx="15" ry="13.5" fill="#fee2e2"/>
+    <!-- Backpack Strap -->
+    <path d="M48 63 Q56 76 50 89" stroke="#1d4ed8" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <!-- Big Friendly Head -->
+    <path d="M45 60 Q43 24 70 22 Q99 20 101 42 Q101 58 76 58 L64 64 Z" fill="#ef4444"/>
+    <!-- Tiny Cute Arm -->
+    <path d="M74 74 Q85 72 87 78" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+    <!-- Glossy Eye -->
+    <circle cx="76" cy="37" r="6.8" fill="#ffffff"/>
+    <circle cx="78.2" cy="37" r="3.8" fill="#0f172a"/>
+    <circle cx="79.8" cy="35.3" r="1.5" fill="#ffffff"/>
+    <!-- Cheek -->
+    <ellipse cx="67" cy="46" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.6"/>
+    <!-- Big Grin + Cute Tooth -->
+    <path d="M76 49 Q88 57 98 46" fill="none" stroke="#0f172a" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="M84 51.5 L87 57 L90.5 50.5" fill="#ffffff"/>
+    <!-- Golden Hero Star Badge -->
+    <circle cx="66" cy="79" r="9" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+    <polygon points="66,72.5 68,77 72.5,77.5 69.2,80.5 70,84.8 66,82.6 62,84.8 62.8,80.5 59.5,77.5 64,77" fill="#ea580c"/>
+  </g>
+</svg>
