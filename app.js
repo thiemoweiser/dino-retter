@@ -1,6 +1,8 @@
 // =============================================================================
-// DIE DINO-RETTER – Screen Mode + Audio Mode + Voice Control + Dino Reminders
+// DIE DINO-RETTER v6 – Unified Visual Sequence + Focused Hero View + Robust Voice
 // =============================================================================
+
+const AUDIO_VERSION = "v5";
 
 // 1. CUSTOM DINO CHARACTERS
 const DINOS = {
@@ -287,7 +289,7 @@ const ACTIVITIES = {
 const ROUTINES = {
   morning: {
     themeColor: "#0ea5e9",
-    celebrationTitle: "Alle Morgen-Einsätze geschafft!",
+    celebrationTitle: "Alle Morgen-Einsätze geschafft! 🏆",
     celebrationSpeech: "Roaaar! Super gemacht! Alle Morgen-Aufgaben sind fertig! Du bist ein echter Dino-Superheld! Ab in die Kita!",
     celebrationAudio: "./audio/morning-finale.mp3",
     tasks: [
@@ -362,7 +364,7 @@ const ROUTINES = {
   },
   evening: {
     themeColor: "#1e1b4b",
-    celebrationTitle: "Gute Nacht, Dino-Held!",
+    celebrationTitle: "Gute Nacht, Dino-Held! 🌙🏆",
     celebrationSpeech: "Wunderbar gemacht! Alle Abend-Aufgaben sind fertig! Kuschel dich ein und träum süß von den Dinos. Gute Nacht!",
     celebrationAudio: "./audio/evening-finale.mp3",
     tasks: [
@@ -407,7 +409,7 @@ const ROUTINES = {
 // =============================================================================
 // STATE & STORAGE
 // =============================================================================
-const STORAGE_KEY = "dino_retter_pwa_v2";
+const STORAGE_KEY = "dino_retter_pwa_v3";
 
 function getTodayKey() {
   const now = new Date();
@@ -417,19 +419,17 @@ function getTodayKey() {
 let state = {
   date: getTodayKey(),
   mode: new Date().getHours() >= 16 ? "evening" : "morning",
-  viewMode: "screen", // "screen" | "audio"
   completed: {},
   soundEnabled: true,
-  autoReminderSec: 0 // 0 = off, or 15 / 120 / 180 / 300 seconds
+  autoReminderSec: 180 // Default 3-Min gentle Dino reminder
 };
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("dino_retter_pwa_v1");
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("dino_retter_pwa_v2");
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (typeof saved.soundEnabled === "boolean") state.soundEnabled = saved.soundEnabled;
-    if (saved.viewMode === "audio" || saved.viewMode === "screen") state.viewMode = saved.viewMode;
     if (typeof saved.autoReminderSec === "number") state.autoReminderSec = saved.autoReminderSec;
     if (saved.date === getTodayKey() && saved.completed) {
       state.completed = saved.completed;
@@ -443,13 +443,12 @@ function saveState() {
       date: getTodayKey(),
       completed: state.completed,
       soundEnabled: state.soundEnabled,
-      viewMode: state.viewMode,
       autoReminderSec: state.autoReminderSec
     }));
   } catch (e) {}
 }
 
-let activeSpotlightTaskId = null;
+let activeTaskId = null;
 let customSpeechOverride = null;
 let pendingVoiceTimer = null;
 
@@ -457,34 +456,30 @@ let pendingVoiceTimer = null;
 let brushTimerInterval = null;
 let brushSecondsLeft = 0;
 let brushTaskId = null;
-
-// Auto-Reminder (Dino gently nudges if no feedback came!)
 let autoRemInterval = null;
 let autoRemSecondsLeft = 0;
 
-// Screen Wake Lock (keeps iPad/Phone awake in Audio Mode or during Reminders)
+// Screen Wake Lock
 let wakeLock = null;
-
 async function syncWakeLock() {
   if (!("wakeLock" in navigator)) return;
-  const shouldKeepAwake = state.viewMode === "audio" || state.autoReminderSec > 0 || voiceListening;
+  const keepAwake = state.autoReminderSec > 0 || voiceListening;
   try {
-    if (shouldKeepAwake && !wakeLock) {
+    if (keepAwake && !wakeLock) {
       wakeLock = await navigator.wakeLock.request("screen");
       wakeLock.addEventListener("release", () => { wakeLock = null; });
-    } else if (!shouldKeepAwake && wakeLock) {
+    } else if (!keepAwake && wakeLock) {
       await wakeLock.release();
       wakeLock = null;
     }
   } catch (e) {}
 }
-
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") syncWakeLock();
 });
 
 // =============================================================================
-// AUDIO ENGINE (iPadOS-Safe AI MP3 Player + Web Audio Sound Effects)
+// AUDIO ENGINE
 // =============================================================================
 let audioCtx = null;
 let isDinoSpeaking = false;
@@ -494,16 +489,13 @@ voicePlayer.playsInline = true;
 
 function setSpeakingUI(speaking) {
   isDinoSpeaking = speaking;
-  const spotBtn = document.getElementById("spotlight-dino-btn");
-  if (spotBtn) spotBtn.classList.toggle("is-speaking", speaking);
-  const orb = document.getElementById("audio-orb");
+  const orb = document.getElementById("hero-orb");
   if (orb) orb.classList.toggle("is-speaking", speaking);
 
-  // Pause mic recognition while Dino speaks so Dino never triggers itself!
-  if (speaking && recognition && voiceListening) {
+  if (speaking && recognition && recognitionRunning) {
     try { recognition.abort(); } catch (e) {}
   } else if (!speaking && voiceListening) {
-    setTimeout(() => restartRecognitionIfWanted(), 420);
+    scheduleRecognitionRestart(450);
   }
 }
 
@@ -519,7 +511,6 @@ function unlockAudio() {
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   }
 }
-
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 document.addEventListener("touchstart", unlockAudio, { passive: true });
 
@@ -550,10 +541,9 @@ function playGentleNudgeChime() {
   if (!state.soundEnabled) return;
   unlockAudio();
   if (!audioCtx) return;
-  // Friendly soft 3-note "Hu-hu!" marimba chime for gentle Dino reminders
-  playTone(audioCtx, 587.33, 0.00, 0.18, "sine", 0.2);  // D5
-  playTone(audioCtx, 783.99, 0.17, 0.22, "sine", 0.2);  // G5
-  playTone(audioCtx, 880.00, 0.36, 0.32, "triangle", 0.18); // A5
+  playTone(audioCtx, 587.33, 0.00, 0.18, "sine", 0.2);
+  playTone(audioCtx, 783.99, 0.17, 0.22, "sine", 0.2);
+  playTone(audioCtx, 880.00, 0.36, 0.32, "triangle", 0.18);
 }
 
 function playSuccessChime() {
@@ -639,8 +629,6 @@ function speakFallbackTTS(text) {
   } catch (e) {}
 }
 
-const AUDIO_VERSION = "v5";
-
 function playVoiceClip(mp3Url, fallbackText, delayMs = 0) {
   if (!state.soundEnabled) return;
   stopVoice();
@@ -664,90 +652,154 @@ function playVoiceClip(mp3Url, fallbackText, delayMs = 0) {
 }
 
 // =============================================================================
-// VOICE CONTROL (Sprachsteuerung für „Fertig!“, „Gemacht!“, „Nochmal!“, ...)
+// ROBUST VOICE CONTROL (Safari iPadOS + Chrome + Instant Interim Recognition)
 // =============================================================================
 const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 let recognition = null;
 let voiceListening = false;
-let voiceHeardResetTimer = null;
+let recognitionRunning = false;
+let restartTimer = null;
+let lastCommandTime = 0;
+let voiceFeedbackTimer = null;
 
-function setVoiceBar(visible, message, isHeard = false) {
+function setVoiceBar(visible, message, mode = "listen") {
   const bar = document.getElementById("voice-bar");
   const status = document.getElementById("voice-status");
   if (!bar || !status) return;
   bar.classList.toggle("visible", visible);
-  bar.classList.toggle("heard", isHeard);
+  bar.classList.toggle("heard", mode === "heard");
+  bar.classList.toggle("warn", mode === "warn");
   if (message) status.textContent = message;
 }
 
-function restartRecognitionIfWanted() {
-  if (!voiceListening || !recognition || isDinoSpeaking) return;
+function scheduleRecognitionRestart(delayMs = 300) {
+  clearTimeout(restartTimer);
+  if (!voiceListening || isDinoSpeaking) return;
+  restartTimer = setTimeout(() => {
+    if (!voiceListening || isDinoSpeaking || recognitionRunning) return;
+    startRecognitionInstance();
+  }, delayMs);
+}
+
+function startRecognitionInstance() {
+  if (!SpeechRecClass) return;
   try {
-    recognition.start();
-  } catch (e) {}
+    // Creating a fresh instance each cycle avoids stale-state freezes on iOS Safari!
+    const rec = new SpeechRecClass();
+    rec.lang = "de-DE";
+    rec.continuous = false; // Much more reliable on iPadOS Safari + auto-restarts cleanly
+    rec.interimResults = true; // Instant recognition + live heard-text feedback!
+    rec.maxAlternatives = 3;
+
+    rec.onstart = () => {
+      recognitionRunning = true;
+      if (voiceListening) {
+        setVoiceBar(true, "🎤 Aktiv! Sag „Fertig!“, „Gemacht!“, „Nochmal!“ oder einen Schritt…", "listen");
+      }
+    };
+
+    rec.onresult = (event) => {
+      if (isDinoSpeaking || !voiceListening) return;
+      let fullText = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        fullText += " " + Array.from(res).map(a => a.transcript).join(" ");
+      }
+      const clean = fullText.toLowerCase().trim();
+      if (!clean) return;
+
+      // Show live transcript so parent immediately sees the mic is working!
+      const displaySnippet = event.results[event.results.length - 1][0].transcript.trim();
+      setVoiceBar(true, `🎤 Gehört: „${displaySnippet}“`, "listen");
+
+      // Match commands immediately (debounced so one phrase triggers once)
+      const now = Date.now();
+      if (now - lastCommandTime > 1800) {
+        const triggered = handleVoiceCommand(clean);
+        if (triggered) {
+          lastCommandTime = now;
+          try { rec.stop(); } catch (e) {}
+        }
+      }
+    };
+
+    rec.onerror = (event) => {
+      recognitionRunning = false;
+      const err = event.error;
+      if (err === "no-speech" || err === "aborted") {
+        // Normal silence timeout – silently restart if still listening!
+        return;
+      }
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        voiceListening = false;
+        setVoiceBar(true, "⚠️ Mikrofon blockiert – bitte Mikrofon-Zugriff in Safari/Browser erlauben.", "warn");
+        render();
+      } else if (err === "network") {
+        voiceListening = false;
+        setVoiceBar(true, "⚠️ Spracherkennung in diesem Browser blockiert – bitte direkt in Safari (iPad/Mac) oder Google Chrome öffnen!", "warn");
+        render();
+      } else if (err === "audio-capture") {
+        voiceListening = false;
+        setVoiceBar(true, "⚠️ Kein Mikrofon gefunden – bitte Mikrofon prüfen.", "warn");
+        render();
+      } else {
+        setVoiceBar(true, `⚠️ Sprach-Hinweis (${err}) – tippe nochmal auf 🎤.`, "warn");
+      }
+    };
+
+    rec.onend = () => {
+      recognitionRunning = false;
+      if (voiceListening && !isDinoSpeaking) {
+        scheduleRecognitionRestart(260);
+      }
+    };
+
+    recognition = rec;
+    rec.start();
+  } catch (e) {
+    recognitionRunning = false;
+    setVoiceBar(true, "⚠️ Mikrofon konnte nicht gestartet werden – bitte nochmal tippen.", "warn");
+  }
+}
+
+function stopVoiceControl() {
+  voiceListening = false;
+  clearTimeout(restartTimer);
+  try { if (recognition) recognition.abort(); } catch (e) {}
+  recognitionRunning = false;
+  setVoiceBar(false, "");
+  syncWakeLock();
+  render();
 }
 
 function toggleVoiceControl() {
   unlockAudio();
   if (!SpeechRecClass) {
-    setVoiceBar(true, "⚠️ Spracherkennung wird in diesem Browser leider nicht unterstützt.", false);
-    setTimeout(() => { if (!voiceListening) setVoiceBar(false, ""); }, 4500);
+    setVoiceBar(true, "⚠️ Dieser Browser unterstützt keine Spracherkennung – bitte in Safari (iPad/Mac) oder Chrome öffnen.", "warn");
     return;
   }
 
   if (voiceListening) {
-    voiceListening = false;
-    try { if (recognition) recognition.stop(); } catch (e) {}
-    setVoiceBar(false, "");
-    syncWakeLock();
-    render();
+    stopVoiceControl();
     return;
   }
 
-  if (!recognition) {
-    recognition = new SpeechRecClass();
-    recognition.lang = "de-DE";
-    recognition.continuous = true;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 3;
-
-    recognition.onresult = (event) => {
-      if (isDinoSpeaking) return;
-      const last = event.results[event.results.length - 1];
-      if (!last || !last.isFinal) return;
-      const transcript = Array.from(last).map(a => a.transcript).join(" ").toLowerCase().trim();
-      handleVoiceCommand(transcript);
-    };
-
-    recognition.onerror = (event) => {
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        voiceListening = false;
-        setVoiceBar(true, "⚠️ Mikrofon-Zugriff wurde blockiert – bitte im Browser erlauben.", false);
-        render();
-      }
-    };
-
-    recognition.onend = () => {
-      if (voiceListening && !isDinoSpeaking) {
-        setTimeout(() => restartRecognitionIfWanted(), 350);
-      }
-    };
-  }
-
+  // Stop any playing Dino voice first so mic can start cleanly inside the user gesture!
+  stopVoice();
   voiceListening = true;
-  playPop();
-  setVoiceBar(true, "🎤 Höre zu – sag „Fertig!“, „Gemacht!“ oder „Nochmal!“", false);
-  restartRecognitionIfWanted();
+  setVoiceBar(true, "🎤 Starte Mikrofon…", "listen");
+  // IMPORTANT: Start synchronously inside the click handler for iPadOS Safari!
+  startRecognitionInstance();
   syncWakeLock();
   render();
 }
 
 function handleVoiceCommand(text) {
-  if (!text) return;
+  if (!text) return false;
   const tasks = getCurrentTasks();
-  const doneWords = ["fertig", "gemacht", "geschafft", "erledigt", "weiter", "nächste", "nächster", "jawohl", "hab ich", "habe ich"];
-  const repeatWords = ["nochmal", "noch mal", "wiederholen", "was", "hilfe", "hallo", "dino"];
-  const timerWords = ["timer", "stoppuhr", "start", "los"];
+  const doneWords = ["fertig", "gemacht", "geschafft", "erledigt", "weiter", "nächste", "nächster", "jawohl", "hab ich", "habe ich", "bin fertig", "fertig bin"];
+  const repeatWords = ["nochmal", "noch mal", "wiederholen", "was soll", "hilfe", "hallo", "dino"];
+  const timerWords = ["timer", "stoppuhr", "start", "los geht"];
 
   const hasDone = doneWords.some(w => text.includes(w));
   const hasRepeat = repeatWords.some(w => text.includes(w));
@@ -759,46 +811,54 @@ function handleVoiceCommand(text) {
   if (matchedTask && hasDone) {
     if (!state.completed[matchedTask.id]) {
       toggleTask(matchedTask.id, null);
-      feedback = `✅ Verstanden: „${matchedTask.shortTitle} fertig!“`;
+      feedback = `✅ „${matchedTask.shortTitle} fertig!“ – abgehakt!`;
     } else {
-      feedback = `⭐ „${matchedTask.shortTitle}“ war schon abgehakt!`;
+      feedback = `⭐ „${matchedTask.shortTitle}“ war schon fertig!`;
     }
   } else if (hasDone) {
-    const next = getNextUndoneTask();
-    if (next) {
-      toggleTask(next.id, null);
-      feedback = `✅ Verstanden: „Fertig!“ (${next.shortTitle} abgehakt)`;
+    const cur = getActiveTask();
+    if (cur && !state.completed[cur.id]) {
+      toggleTask(cur.id, null);
+      feedback = `✅ „Fertig!“ – ${cur.shortTitle} abgehakt!`;
     } else {
-      replayGrandCelebration();
-      feedback = "🏆 Alles schon geschafft! Nochmal Jubel!";
+      const next = getNextUndoneTask();
+      if (next) {
+        toggleTask(next.id, null);
+        feedback = `✅ „Fertig!“ – ${next.shortTitle} abgehakt!`;
+      } else {
+        replayGrandCelebration();
+        feedback = "🏆 Alles schon geschafft! Jubel!";
+      }
     }
   } else if (hasTimer) {
     const brushTask = tasks.find(t => t.hasBrushTimer && !state.completed[t.id]);
     if (brushTask) {
       startBrushTimer(brushTask.id);
-      feedback = "🪥 Verstanden: Zahnputz-Timer gestartet!";
+      feedback = "🪥 Zahnputz-Timer gestartet!";
     }
   } else if (matchedTask) {
-    tapDino(matchedTask.id);
-    feedback = `🦖 Verstanden: ${DINOS[matchedTask.dino].name} spricht!`;
+    selectStep(matchedTask.id);
+    feedback = `🦖 ${DINOS[matchedTask.dino].name} spricht!`;
   } else if (hasRepeat) {
     speakSpotlight();
-    feedback = "🔊 Verstanden: Nochmal anhören!";
+    feedback = "🔊 Dino spricht nochmal!";
   }
 
   if (feedback) {
-    setVoiceBar(true, feedback, true);
-    clearTimeout(voiceHeardResetTimer);
-    voiceHeardResetTimer = setTimeout(() => {
+    setVoiceBar(true, feedback, "heard");
+    clearTimeout(voiceFeedbackTimer);
+    voiceFeedbackTimer = setTimeout(() => {
       if (voiceListening) {
-        setVoiceBar(true, "🎤 Höre zu – sag „Fertig!“, „Gemacht!“ oder „Nochmal!“", false);
+        setVoiceBar(true, "🎤 Aktiv! Sag „Fertig!“, „Gemacht!“, „Nochmal!“ oder einen Schritt…", "listen");
       }
-    }, 3200);
+    }, 3000);
+    return true;
   }
+  return false;
 }
 
 // =============================================================================
-// AUTO-REMINDER ENGINE (Sanfter Dino-Reminder, wenn kein Feedback kam)
+// AUTO-REMINDER ENGINE
 // =============================================================================
 function setAutoReminder(seconds) {
   playPop();
@@ -826,9 +886,7 @@ function resetAutoReminderCountdown() {
   updateAutoReminderUI();
 
   autoRemInterval = setInterval(() => {
-    // Pause reminder countdown while toothbrushing timer is actively running
     if (brushTimerInterval) return;
-
     const currentNext = getNextUndoneTask();
     if (!currentNext) {
       resetAutoReminderCountdown();
@@ -837,7 +895,10 @@ function resetAutoReminderCountdown() {
 
     autoRemSecondsLeft--;
     if (autoRemSecondsLeft <= 0) {
-      triggerGentleDinoReminder(currentNext);
+      const target = (activeTaskId && !state.completed[activeTaskId])
+        ? getCurrentTasks().find(t => t.id === activeTaskId) || currentNext
+        : currentNext;
+      triggerGentleDinoReminder(target);
       autoRemSecondsLeft = state.autoReminderSec;
     }
     updateAutoReminderUI();
@@ -847,20 +908,15 @@ function resetAutoReminderCountdown() {
 function triggerGentleDinoReminder(task) {
   if (!task) return;
   const dino = DINOS[task.dino];
-  activeSpotlightTaskId = task.id;
+  activeTaskId = task.id;
   customSpeechOverride = dino.reminderText;
   render();
 
-  const spotCard = document.getElementById("spotlight-card");
-  if (spotCard) {
-    spotCard.classList.remove("anim-alarm");
-    void spotCard.offsetWidth;
-    spotCard.classList.add("anim-alarm");
-  }
-  const card = document.getElementById(`card-${task.id}`);
-  if (card) {
-    card.classList.add("anim-alarm");
-    setTimeout(() => card.classList.remove("anim-alarm"), 1200);
+  const orb = document.getElementById("hero-orb");
+  if (orb) {
+    orb.classList.remove("anim-alarm");
+    void orb.offsetWidth;
+    orb.classList.add("anim-alarm");
   }
 
   playGentleNudgeChime();
@@ -874,42 +930,18 @@ function formatSec(sec) {
 }
 
 function updateAutoReminderUI() {
-  const dot = document.getElementById("reminder-dot");
-  const pill1 = document.getElementById("auto-rem-pill");
-  const val1 = document.getElementById("auto-rem-value");
-  const pill2 = document.getElementById("audio-rem-pill");
-  const val2 = document.getElementById("audio-rem-value");
-  const txt = document.getElementById("auto-rem-countdown-text");
-
+  const pill = document.getElementById("rem-pill");
+  const val = document.getElementById("rem-value");
   const active = state.autoReminderSec > 0 && autoRemSecondsLeft > 0;
-  if (dot) {
-    if (state.autoReminderSec > 0) {
-      dot.style.display = "inline-block";
-      dot.textContent = state.autoReminderSec < 60 ? `${state.autoReminderSec}s` : `${Math.round(state.autoReminderSec / 60)}m`;
-    } else {
-      dot.style.display = "none";
-    }
+
+  if (pill && val) {
+    pill.classList.toggle("visible", active);
+    val.textContent = formatSec(autoRemSecondsLeft);
   }
 
-  const formatted = formatSec(autoRemSecondsLeft);
-  if (pill1 && val1) {
-    pill1.classList.toggle("visible", active);
-    val1.textContent = formatted;
-  }
-  if (pill2 && val2) {
-    pill2.classList.toggle("visible", active);
-    val2.textContent = formatted;
-  }
-  if (txt) {
-    txt.textContent = active ? `Nächster sanfter Dino-Reminder in ${formatted}` : "Ausgeschaltet – Dinos melden sich nur auf Knopfdruck.";
-  }
-
-  // Highlight active option buttons in both drawers
   [0, 15, 120, 180, 300].forEach(opt => {
-    const b1 = document.getElementById(`rem-opt-${opt}`);
-    const b2 = document.getElementById(`arem-opt-${opt}`);
-    if (b1) b1.classList.toggle("active-opt", state.autoReminderSec === opt);
-    if (b2) b2.classList.toggle("active-opt", state.autoReminderSec === opt);
+    const btn = document.getElementById(`rem-opt-${opt}`);
+    if (btn) btn.classList.toggle("active-opt", state.autoReminderSec === opt);
   });
 }
 
@@ -935,7 +967,7 @@ const CONFETTI_COLORS = [
   "#0ea5e9", "#8b5cf6", "#ec4899", "#14b8a6"
 ];
 
-function burstConfetti(x, y, count = 80, spread = 1.1) {
+function burstConfetti(x, y, count = 85, spread = 1.15) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = (3.4 + Math.random() * 9.5) * spread;
@@ -959,9 +991,9 @@ function burstConfetti(x, y, count = 80, spread = 1.1) {
 function launchGrandConfetti() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  burstConfetti(w * 0.25, h * 0.45, 85, 1.25);
-  setTimeout(() => burstConfetti(w * 0.75, h * 0.45, 85, 1.25), 220);
-  setTimeout(() => burstConfetti(w * 0.5, h * 0.3, 115, 1.4), 450);
+  burstConfetti(w * 0.25, h * 0.45, 90, 1.25);
+  setTimeout(() => burstConfetti(w * 0.75, h * 0.45, 90, 1.25), 220);
+  setTimeout(() => burstConfetti(w * 0.5, h * 0.3, 120, 1.4), 450);
 }
 
 function animateConfetti() {
@@ -997,7 +1029,7 @@ function animateConfetti() {
 }
 
 // =============================================================================
-// RENDERING (Screen Mode + Audio Mode)
+// RENDERING (Visual Sequence Track Above + Focused Hero View Below)
 // =============================================================================
 function getCurrentTasks() {
   return ROUTINES[state.mode].tasks;
@@ -1007,10 +1039,10 @@ function getNextUndoneTask() {
   return getCurrentTasks().find(t => !state.completed[t.id]) || null;
 }
 
-function getSpotlightTask() {
+function getActiveTask() {
   const tasks = getCurrentTasks();
-  if (activeSpotlightTaskId) {
-    const found = tasks.find(t => t.id === activeSpotlightTaskId);
+  if (activeTaskId) {
+    const found = tasks.find(t => t.id === activeTaskId);
     if (found) return found;
   }
   return getNextUndoneTask() || tasks[tasks.length - 1];
@@ -1049,22 +1081,18 @@ function render() {
   const tasks = routine.tasks;
   const doneCount = tasks.filter(t => state.completed[t.id]).length;
   const allDone = doneCount === tasks.length;
-  const nextUndone = getNextUndoneTask();
+  const curTask = getActiveTask();
+  const curDino = DINOS[curTask.dino];
+  const speechText = customSpeechOverride || (allDone ? routine.celebrationSpeech : curTask.prompt);
 
-  // Body classes: Morning/Evening + Screen/Audio
-  document.body.className = `mode-${state.mode} view-${state.viewMode}`;
+  // Body theme
+  document.body.className = `mode-${state.mode}`;
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) metaTheme.setAttribute("content", routine.themeColor);
 
-  // Mode Tabs
+  // Top Bar Tabs & Icons
   document.getElementById("tab-morning").className = "mode-tab" + (state.mode === "morning" ? " active-morning" : "");
   document.getElementById("tab-evening").className = "mode-tab" + (state.mode === "evening" ? " active-evening" : "");
-
-  // View Tabs (📺 vs 🎧)
-  document.getElementById("view-screen-btn").className = "view-tab" + (state.viewMode === "screen" ? " active" : "");
-  document.getElementById("view-audio-btn").className = "view-tab" + (state.viewMode === "audio" ? " active" : "");
-
-  // Mic & Sound Buttons
   document.getElementById("btn-mic").className = "icon-pill" + (voiceListening ? " mic-on" : "");
   document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
 
@@ -1073,97 +1101,65 @@ function render() {
     .map(t => `<span class="star ${state.completed[t.id] ? "on" : "off"}">⭐</span>`)
     .join("");
 
-  // Spotlight Data
-  const spotTask = getSpotlightTask();
-  const spotDino = DINOS[spotTask.dino];
-  const speechText = customSpeechOverride || (allDone ? routine.celebrationSpeech : spotTask.prompt);
-
-  // --- SCREEN MODE RENDER ---
-  document.getElementById("spotlight-dino-svg").innerHTML = spotDino.svg;
-  document.getElementById("spotlight-dino-btn").style.background = spotDino.softBg;
-  document.getElementById("spotlight-dino-btn").style.borderColor = spotDino.color;
-  document.getElementById("spotlight-activity-svg").innerHTML = allDone
-    ? `<span style="font-size:3rem;">🏆</span>`
-    : ACTIVITIES[spotTask.activity];
-  document.getElementById("spotlight-speech").textContent = `„${speechText}“`;
-
-  const grid = document.getElementById("tasks-grid");
-  grid.innerHTML = tasks.map((task, idx) => {
-    const dino = DINOS[task.dino];
-    const done = !!state.completed[task.id];
-    const isNext = !done && nextUndone && nextUndone.id === task.id;
-
-    return `
-      <article id="card-${task.id}" class="task-card ${done ? "is-done" : ""} ${isNext ? "is-next" : ""}" style="border-color: ${done ? "#22c55e" : isNext ? dino.color : "var(--border)"};">
-        <div class="card-top">
-          <div class="step-badge">
-            <span class="step-num" style="background: ${done ? "#22c55e" : dino.softBg}; color: ${done ? "#ffffff" : dino.color};">
-              ${done ? "✓" : idx + 1}
-            </span>
-            <span class="parent-hint">${task.shortTitle}</span>
-          </div>
-          <button class="card-call-btn" type="button" onclick="triggerTimeAlert('${task.id}')" aria-label="Es ist Zeit für ${task.title}" title="Es ist Zeit für ${task.title}!">🎺</button>
-        </div>
-
-        <button class="card-stage" type="button" onclick="tapDino('${task.id}')" style="background: ${dino.softBg};" aria-label="${dino.name} – ${task.title}">
-          <div id="dino-svg-${task.id}" class="stage-dino ${done ? "" : "anim-float"}">${dino.svg}</div>
-          <div class="stage-activity">${ACTIVITIES[task.activity]}</div>
-          ${done ? `<div class="done-stamp"><div class="done-stamp-circle">✓</div></div>` : ""}
-        </button>
-
-        ${task.hasBrushTimer && !done ? renderBrushWidget(task, dino) : ""}
-
-        <button class="done-btn ${done ? "checked" : ""}" type="button" style="${done ? "" : `background:${dino.color}; color:#ffffff;`}" onclick="toggleTask('${task.id}', event)" aria-label="${task.title} erledigt">
-          ${done ? "<span>✅</span><span>⭐</span>" : "<span>👍</span><span>✓</span>"}
-        </button>
-      </article>
-    `;
-  }).join("");
-
-  document.getElementById("celebration-banner").classList.toggle("visible", allDone);
-
-  // --- AUDIO MODE RENDER ---
-  const orb = document.getElementById("audio-orb");
-  orb.style.background = spotDino.softBg;
-  orb.style.borderColor = allDone ? "#22c55e" : spotDino.color;
-  document.getElementById("audio-dino-svg").innerHTML = spotDino.svg;
-  document.getElementById("audio-activity-svg").innerHTML = allDone
-    ? `<span style="font-size:2.3rem;">🏆</span>`
-    : ACTIVITIES[spotTask.activity];
-
-  document.getElementById("audio-step-title").textContent = allDone
-    ? routine.celebrationTitle
-    : `${spotTask.title} · ${spotDino.name}`;
-  document.getElementById("audio-step-speech").textContent = `„${speechText}“`;
-
-  const audioBrush = document.getElementById("audio-brush-area");
-  if (!allDone && spotTask.hasBrushTimer && !state.completed[spotTask.id]) {
-    audioBrush.innerHTML = renderBrushWidget(spotTask, spotDino);
-  } else {
-    audioBrush.innerHTML = "";
-  }
-
-  const audioDoneBtn = document.getElementById("audio-btn-done");
-  audioDoneBtn.innerHTML = allDone
-    ? `<span class="audio-btn-emoji">🎉</span><span class="audio-btn-label">Nochmal Jubel!</span>`
-    : `<span class="audio-btn-emoji">✅</span><span class="audio-btn-label">Gemacht!</span>`;
-
-  const audioMicBtn = document.getElementById("audio-btn-mic");
-  audioMicBtn.className = "audio-big-btn audio-btn-mic" + (voiceListening ? " mic-on" : "");
-  document.getElementById("audio-mic-label").textContent = voiceListening ? "Zuhören: An" : "Zuhören: Aus";
-
-  const stepsStrip = document.getElementById("audio-steps-strip");
-  stepsStrip.innerHTML = tasks.map(t => {
+  // 1) VISUAL SEQUENCE TRACK ABOVE THE HERO VIEW
+  const track = document.getElementById("sequence-track");
+  track.innerHTML = tasks.map((t, idx) => {
     const d = DINOS[t.dino];
     const done = !!state.completed[t.id];
-    const isCur = !allDone && spotTask.id === t.id;
+    const isActive = !allDone && curTask.id === t.id;
+    const arrow = idx < tasks.length - 1
+      ? `<span class="seq-arrow ${done ? "done-arrow" : ""}" aria-hidden="true">➜</span>`
+      : "";
+
     return `
-      <button class="audio-step-chip ${done ? "is-done" : ""} ${isCur ? "is-current" : ""}" style="${isCur ? `border-color:${d.color};` : ""}" type="button" onclick="selectAudioStep('${t.id}')">
-        <span class="audio-step-chip-icon">${ACTIVITIES[t.activity]}</span>
-        <span>${done ? "✅" : ""} ${t.shortTitle}</span>
+      <button id="seq-${t.id}" class="seq-step ${done ? "is-done" : ""} ${isActive ? "is-active" : ""}" style="${isActive ? `border-color:${d.color};` : ""}" type="button" onclick="selectStep('${t.id}')" aria-label="${t.title}">
+        <span class="seq-num" style="background:${done ? "#22c55e" : d.color}; color:#ffffff;">${idx + 1}</span>
+        ${done ? `<span class="seq-done-check">✓</span>` : ""}
+        <div class="seq-icon">${ACTIVITIES[t.activity]}</div>
+        <div class="seq-mini-dino">${d.svg}</div>
+        <span class="seq-label">${t.shortTitle}</span>
       </button>
+      ${arrow}
     `;
   }).join("");
+
+  // 2) MAIN FOCUSED HERO VIEW
+  const orb = document.getElementById("hero-orb");
+  orb.style.background = allDone ? "rgba(34, 197, 94, 0.18)" : curDino.softBg;
+  orb.style.borderColor = allDone ? "#22c55e" : curDino.color;
+
+  document.getElementById("hero-dino-svg").innerHTML = curDino.svg;
+  document.getElementById("hero-activity-svg").innerHTML = allDone
+    ? `<span style="font-size:2.9rem;">🏆</span>`
+    : ACTIVITIES[curTask.activity];
+
+  document.getElementById("hero-title").textContent = allDone
+    ? routine.celebrationTitle
+    : `${curTask.title} · ${curDino.name}`;
+  document.getElementById("hero-speech").textContent = `„${speechText}“`;
+
+  // Toothbrushing Timer (only when on Zähne putzen and not yet done)
+  const brushArea = document.getElementById("hero-brush-area");
+  if (!allDone && curTask.hasBrushTimer && !state.completed[curTask.id]) {
+    brushArea.innerHTML = renderBrushWidget(curTask, curDino);
+  } else {
+    brushArea.innerHTML = "";
+  }
+
+  // Done / Replay Button
+  const doneBtn = document.getElementById("btn-done");
+  if (allDone) {
+    doneBtn.innerHTML = `<span class="big-btn-emoji">🎉</span><span class="big-btn-label">Nochmal Jubel!</span>`;
+  } else if (state.completed[curTask.id]) {
+    doneBtn.innerHTML = `<span class="big-btn-emoji">✅</span><span class="big-btn-label">Schon fertig!</span>`;
+  } else {
+    doneBtn.innerHTML = `<span class="big-btn-emoji">👍</span><span class="big-btn-label">Gemacht!</span>`;
+  }
+
+  // Big Mic Button
+  const micBig = document.getElementById("btn-mic-big");
+  micBig.className = "big-btn btn-mic" + (voiceListening ? " mic-on" : "");
+  document.getElementById("mic-big-label").textContent = voiceListening ? "Hört zu…" : "Zuhören";
 
   updateAutoReminderUI();
 }
@@ -1177,7 +1173,7 @@ function switchMode(newMode) {
   stopVoice();
   stopBrushTimer(true);
   state.mode = newMode;
-  activeSpotlightTaskId = null;
+  activeTaskId = null;
   customSpeechOverride = null;
   resetAutoReminderCountdown();
   render();
@@ -1187,73 +1183,35 @@ function switchMode(newMode) {
   }
 }
 
-function switchViewMode(view) {
-  if (state.viewMode === view) return;
-  playPop();
-  state.viewMode = view;
-  // In Audio-Mode, default to 3-minute gentle Dino reminders if user hasn't picked one yet
-  if (view === "audio" && state.autoReminderSec === 0) {
-    state.autoReminderSec = 180;
-    resetAutoReminderCountdown();
-  }
-  saveState();
-  syncWakeLock();
-  render();
-}
-
-function selectAudioStep(taskId) {
+function selectStep(taskId) {
   const task = getCurrentTasks().find(t => t.id === taskId);
   if (!task) return;
   playPop();
-  activeSpotlightTaskId = taskId;
-  customSpeechOverride = state.completed[taskId] ? task.doneSpeech : task.prompt;
+  activeTaskId = taskId;
+  const done = !!state.completed[taskId];
+  customSpeechOverride = done ? task.doneSpeech : task.prompt;
   resetAutoReminderCountdown();
   render();
-  const file = state.completed[taskId] ? `./audio/${taskId}-done.mp3` : `./audio/${taskId}-prompt.mp3`;
+
+  const dinoEl = document.getElementById("hero-dino-svg");
+  if (dinoEl) {
+    dinoEl.classList.remove("anim-wiggle");
+    void dinoEl.offsetWidth;
+    dinoEl.classList.add("anim-wiggle");
+  }
+
+  const file = done ? `./audio/${taskId}-done.mp3` : `./audio/${taskId}-prompt.mp3`;
   playVoiceClip(file, customSpeechOverride);
-}
-
-function completeCurrentFromAudio(evt) {
-  const next = getNextUndoneTask();
-  if (!next) {
-    replayGrandCelebration();
-    return;
-  }
-  const target = (activeSpotlightTaskId && !state.completed[activeSpotlightTaskId])
-    ? getCurrentTasks().find(t => t.id === activeSpotlightTaskId) || next
-    : next;
-  toggleTask(target.id, evt);
-}
-
-function tapDino(taskId) {
-  const task = getCurrentTasks().find(t => t.id === taskId);
-  if (!task) return;
-  playPop();
-  activeSpotlightTaskId = taskId;
-  const isDone = !!state.completed[taskId];
-  customSpeechOverride = isDone ? task.doneSpeech : task.prompt;
-  resetAutoReminderCountdown();
-  render();
-
-  const el = document.getElementById(`dino-svg-${taskId}`);
-  if (el) {
-    el.classList.remove("anim-wiggle");
-    void el.offsetWidth;
-    el.classList.add("anim-wiggle");
-  }
-
-  const audioFile = isDone ? `./audio/${task.id}-done.mp3` : `./audio/${task.id}-prompt.mp3`;
-  playVoiceClip(audioFile, customSpeechOverride);
 }
 
 function speakSpotlight() {
   const tasks = getCurrentTasks();
   const allDone = tasks.every(t => state.completed[t.id]);
-  const spotEl = document.getElementById("spotlight-dino-svg");
-  if (spotEl) {
-    spotEl.classList.remove("anim-wiggle");
-    void spotEl.offsetWidth;
-    spotEl.classList.add("anim-wiggle");
+  const dinoEl = document.getElementById("hero-dino-svg");
+  if (dinoEl) {
+    dinoEl.classList.remove("anim-wiggle");
+    void dinoEl.offsetWidth;
+    dinoEl.classList.add("anim-wiggle");
   }
 
   resetAutoReminderCountdown();
@@ -1264,11 +1222,31 @@ function speakSpotlight() {
     return;
   }
 
-  const task = getSpotlightTask();
-  const isDone = !!state.completed[task.id];
-  const file = isDone ? `./audio/${task.id}-done.mp3` : `./audio/${task.id}-prompt.mp3`;
-  const text = isDone ? task.doneSpeech : task.prompt;
+  const task = getActiveTask();
+  const done = !!state.completed[task.id];
+  const file = done ? `./audio/${task.id}-done.mp3` : `./audio/${task.id}-prompt.mp3`;
+  const text = done ? task.doneSpeech : task.prompt;
   playVoiceClip(file, text);
+}
+
+function completeCurrentStep(evt) {
+  const tasks = getCurrentTasks();
+  if (tasks.every(t => state.completed[t.id])) {
+    replayGrandCelebration();
+    return;
+  }
+  const cur = getActiveTask();
+  if (state.completed[cur.id]) {
+    const next = getNextUndoneTask();
+    if (next) {
+      activeTaskId = next.id;
+      customSpeechOverride = null;
+      render();
+      playVoiceClip(`./audio/${next.id}-prompt.mp3`, next.prompt);
+    }
+    return;
+  }
+  toggleTask(cur.id, evt);
 }
 
 function toggleTask(taskId, evt) {
@@ -1279,7 +1257,7 @@ function toggleTask(taskId, evt) {
   if (state.completed[taskId]) {
     delete state.completed[taskId];
     playPop();
-    activeSpotlightTaskId = taskId;
+    activeTaskId = taskId;
     customSpeechOverride = task.prompt;
     saveState();
     resetAutoReminderCountdown();
@@ -1293,21 +1271,16 @@ function toggleTask(taskId, evt) {
 
   const allDone = tasks.every(t => state.completed[t.id]);
   const routine = ROUTINES[state.mode];
-  activeSpotlightTaskId = taskId;
+  activeTaskId = taskId;
   customSpeechOverride = allDone ? routine.celebrationSpeech : task.doneSpeech;
   resetAutoReminderCountdown();
   render();
 
-  const dinoEl = document.getElementById(`dino-svg-${taskId}`);
+  const dinoEl = document.getElementById("hero-dino-svg");
   if (dinoEl) {
-    dinoEl.classList.remove("anim-float");
+    dinoEl.classList.remove("anim-float", "anim-jump");
+    void dinoEl.offsetWidth;
     dinoEl.classList.add("anim-jump");
-  }
-  const spotEl = document.getElementById("spotlight-dino-svg");
-  if (spotEl) {
-    spotEl.classList.remove("anim-jump");
-    void spotEl.offsetWidth;
-    spotEl.classList.add("anim-jump");
   }
 
   let cx = window.innerWidth / 2;
@@ -1324,46 +1297,40 @@ function toggleTask(taskId, evt) {
     playVoiceClip(routine.celebrationAudio, routine.celebrationSpeech, 450);
   } else {
     playSuccessChime();
-    burstConfetti(cx, cy, 85, 1.15);
+    burstConfetti(cx, cy, 90, 1.15);
     playVoiceClip(`./audio/${task.id}-done.mp3`, task.doneSpeech, 320);
 
     setTimeout(() => {
       const next = getNextUndoneTask();
       if (next) {
-        activeSpotlightTaskId = next.id;
+        activeTaskId = next.id;
         customSpeechOverride = null;
         render();
+        const seqBtn = document.getElementById(`seq-${next.id}`);
+        if (seqBtn) seqBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       }
-    }, 4200);
+    }, 3600);
   }
 }
 
-function triggerTimeAlert(specificTaskId = null) {
-  const tasks = getCurrentTasks();
-  const target = specificTaskId
-    ? tasks.find(t => t.id === specificTaskId)
-    : getNextUndoneTask();
+function triggerTimeAlert() {
+  const cur = getActiveTask();
+  const target = (cur && !state.completed[cur.id]) ? cur : getNextUndoneTask();
 
-  const spotCard = document.getElementById("spotlight-card");
-  if (spotCard) {
-    spotCard.classList.remove("anim-alarm");
-    void spotCard.offsetWidth;
-    spotCard.classList.add("anim-alarm");
+  const orb = document.getElementById("hero-orb");
+  if (orb) {
+    orb.classList.remove("anim-alarm");
+    void orb.offsetWidth;
+    orb.classList.add("anim-alarm");
   }
 
   resetAutoReminderCountdown();
   playDinoAlertFanfare();
 
   if (target) {
-    activeSpotlightTaskId = target.id;
+    activeTaskId = target.id;
     customSpeechOverride = target.alertText;
     render();
-    const card = document.getElementById(`card-${target.id}`);
-    if (card) {
-      card.classList.add("anim-alarm");
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      setTimeout(() => card.classList.remove("anim-alarm"), 1200);
-    }
     playVoiceClip(`./audio/${target.id}-alert.mp3`, target.alertText, 1050);
   } else {
     const routine = ROUTINES[state.mode];
@@ -1387,7 +1354,7 @@ function resetCurrentMode() {
   for (const t of getCurrentTasks()) {
     delete state.completed[t.id];
   }
-  activeSpotlightTaskId = null;
+  activeTaskId = null;
   customSpeechOverride = null;
   saveState();
   resetAutoReminderCountdown();
@@ -1405,11 +1372,6 @@ function toggleSound() {
   render();
 }
 
-function toggleReminderDrawer() {
-  playPop();
-  document.getElementById("reminder-drawer").classList.toggle("open");
-}
-
 // =============================================================================
 // 2-MINUTE TOOTHBRUSHING TIMER
 // =============================================================================
@@ -1418,7 +1380,7 @@ function startBrushTimer(taskId) {
   brushTaskId = taskId;
   brushSecondsLeft = 120;
   playDinoAlertFanfare();
-  activeSpotlightTaskId = taskId;
+  activeTaskId = taskId;
   customSpeechOverride = "Zahnputz-Timer läuft! Zwei Minuten blitzeblank schrubben – los geht's!";
   render();
   playVoiceClip("./audio/brush-start.mp3", customSpeechOverride, 1000);

@@ -14,9 +14,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
-<body class="mode-morning view-screen">
+<body class="mode-morning">
   <div class="night-stars" aria-hidden="true"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
@@ -39,23 +39,10 @@
           <div class="stars" id="star-row"></div>
         </div>
 
-        <!-- View Mode (Screen vs Audio) + Mic + Sound + Reminder + Reset -->
+        <!-- Compact Icon Controls -->
         <div class="top-actions">
-          <div class="view-tabs" role="tablist" aria-label="Bildschirm- oder Audio-Modus">
-            <button id="view-screen-btn" class="view-tab active" type="button" onclick="switchViewMode('screen')" aria-label="Bildschirm-Modus" title="Bildschirm-Modus">
-              <span>📺</span>
-            </button>
-            <button id="view-audio-btn" class="view-tab" type="button" onclick="switchViewMode('audio')" aria-label="Audio-Modus (ohne Bildschirm)" title="Audio-Modus (nur Ton)">
-              <span>🎧</span>
-            </button>
-          </div>
-
-          <button id="btn-mic" class="icon-pill" type="button" onclick="toggleVoiceControl()" aria-label="Sprachsteuerung an oder aus" title="Sprachsteuerung (Kind ruft Fertig!)">
-            <span id="mic-icon">🎤</span>
-          </button>
-          <button id="btn-reminder-toggle" class="icon-pill" type="button" onclick="toggleReminderDrawer()" aria-label="Dino-Reminder einstellen" title="Automatischer Dino-Reminder">
-            <span>🔔</span>
-            <span id="reminder-dot" class="pill-badge" style="display:none">3m</span>
+          <button id="btn-mic" class="icon-pill" type="button" onclick="toggleVoiceControl()" aria-label="Sprachsteuerung an oder aus" title="Zuhören (Fertig! / Gemacht!)">
+            <span>🎤</span>
           </button>
           <button id="btn-sound" class="icon-pill" type="button" onclick="toggleSound()" aria-label="Ton an oder aus" title="Ton an/aus">
             <span id="sound-icon">🔊</span>
@@ -66,128 +53,73 @@
         </div>
       </div>
 
-      <!-- Live Voice Control Feedback Bar (visible when Mic active or status message) -->
+      <!-- Live Voice Feedback Bar -->
       <div id="voice-bar" class="voice-bar">
         <span class="voice-dot" id="voice-dot"></span>
-        <span class="voice-status" id="voice-status">🎤 Höre zu – sag „Fertig!“, „Gemacht!“ oder „Nochmal!“</span>
-        <button class="voice-stop-btn" type="button" onclick="toggleVoiceControl()" aria-label="Mikrofon aus">✕</button>
-      </div>
-
-      <!-- Auto-Reminder Settings Drawer -->
-      <div id="reminder-drawer" class="timer-drawer">
-        <div class="drawer-group">
-          <span class="timer-hint">🔔 Dino-Reminder (wenn noch kein Feedback):</span>
-          <div class="timer-buttons">
-            <button id="rem-opt-0" class="pill-btn" type="button" onclick="setAutoReminder(0)">Aus</button>
-            <button id="rem-opt-15" class="pill-btn" type="button" onclick="setAutoReminder(15)">15s Test</button>
-            <button id="rem-opt-120" class="pill-btn" type="button" onclick="setAutoReminder(120)">2 Min</button>
-            <button id="rem-opt-180" class="pill-btn" type="button" onclick="setAutoReminder(180)">3 Min</button>
-            <button id="rem-opt-300" class="pill-btn" type="button" onclick="setAutoReminder(300)">5 Min</button>
-          </div>
-        </div>
-        <span class="timer-hint" id="auto-rem-countdown-text"></span>
+        <span class="voice-status" id="voice-status">🎤 Höre zu… sag „Fertig!“, „Gemacht!“ oder „Nochmal!“</span>
+        <button class="voice-stop-btn" type="button" onclick="stopVoiceControl()" aria-label="Mikrofon aus">✕</button>
       </div>
     </header>
 
-    <!-- ================================================================== -->
-    <!-- SCREEN MODE (5-year-old icon-first visual iPad board)              -->
-    <!-- ================================================================== -->
-    <div id="screen-mode-container" class="mode-container">
-      <!-- Visual Active-Task Dino Bar -->
-      <section id="spotlight-card" class="spotlight">
-        <button id="spotlight-dino-btn" class="spotlight-dino-btn" type="button" onclick="speakSpotlight()" aria-label="Dino sprechen lassen">
-          <div class="spotlight-dino-wrap anim-float" id="spotlight-dino-svg"></div>
-          <span class="speak-badge" id="speak-badge" aria-hidden="true">🔊</span>
+    <!-- Visual Sequence Track (ALL steps of the routine above the main Hero View!) -->
+    <nav class="sequence-panel" aria-label="Tages-Sequenz">
+      <div id="sequence-track" class="sequence-track"></div>
+    </nav>
+
+    <!-- Main Focused Hero Cockpit (Audio-Mode Style) -->
+    <main class="hero-cockpit" id="hero-cockpit">
+      <div class="hero-stage">
+        <button id="hero-orb" class="hero-orb" type="button" onclick="speakSpotlight()" aria-label="Dino sprechen lassen">
+          <div class="hero-orb-ring"></div>
+          <div class="hero-orb-dino anim-float" id="hero-dino-svg"></div>
+          <div class="hero-orb-act" id="hero-activity-svg"></div>
+          <span class="hero-speak-badge" aria-hidden="true">🔊</span>
         </button>
 
-        <div class="spotlight-visual">
-          <div class="spotlight-scene" id="spotlight-activity-svg" onclick="speakSpotlight()"></div>
-          <div class="spotlight-caption-wrap">
-            <div class="spotlight-pills">
-              <span class="countdown-pill" id="auto-rem-pill">🔔 <span id="auto-rem-value">03:00</span></span>
-            </div>
-            <p class="speech-mini" id="spotlight-speech"></p>
-          </div>
-        </div>
-
-        <div class="spotlight-actions">
-          <button class="trigger-btn" type="button" onclick="triggerTimeAlert()" aria-label="Es ist Zeit! Dino-Ruf auslösen" title="Es ist Zeit! (Dino-Ruf)">
-            <span class="trigger-icon">🎺</span>
-            <span class="trigger-wave">🔔</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Big Icon-First Routine Cards Grid -->
-      <main id="tasks-grid" class="tasks-grid"></main>
-
-      <!-- Giant Visual Celebration Banner -->
-      <section id="celebration-banner" class="celebration">
-        <div class="celebration-emoji">🏆🦖🌟🎉</div>
-        <div class="celebration-actions">
-          <button class="celebration-btn" type="button" onclick="replayGrandCelebration()" aria-label="Nochmal Konfetti und Jubel">🎉 🦖 🔊</button>
-          <button class="celebration-reset-btn" type="button" onclick="resetCurrentMode()" aria-label="Neue Runde starten">🔄</button>
-        </div>
-      </section>
-    </div>
-
-    <!-- ================================================================== -->
-    <!-- AUDIO MODE (Screen-free Hörspiel / Bluetooth-Box / Eltern-Cockpit) -->
-    <!-- ================================================================== -->
-    <section id="audio-mode-container" class="audio-cockpit">
-      <div class="audio-hero">
-        <button id="audio-orb" class="audio-orb" type="button" onclick="speakSpotlight()" aria-label="Aktuellen Dino anhören">
-          <div class="audio-orb-ring"></div>
-          <div class="audio-orb-dino" id="audio-dino-svg"></div>
-          <div class="audio-orb-act" id="audio-activity-svg"></div>
-        </button>
-
-        <div class="audio-status-block">
-          <span class="audio-mode-chip">🎧 Audio-Modus · Bildschirm aus dem Blick</span>
-          <h2 id="audio-step-title" class="audio-step-title">Aufs Klo gehen</h2>
-          <p id="audio-step-speech" class="audio-step-speech"></p>
-          <div class="audio-meta-pills">
-            <span class="countdown-pill" id="audio-rem-pill">🔔 Dino-Reminder in <span id="audio-rem-value">03:00</span></span>
+        <div class="hero-info">
+          <h1 id="hero-title" class="hero-title">Aufs Klo gehen</h1>
+          <p id="hero-speech" class="hero-speech"></p>
+          <div class="hero-pills">
+            <span class="countdown-pill" id="rem-pill">🔔 Erinnerung in <span id="rem-value">03:00</span></span>
           </div>
         </div>
       </div>
 
-      <!-- Optional 2-Minute Toothbrushing Bar inside Audio Mode -->
-      <div id="audio-brush-area" class="audio-brush-area"></div>
+      <!-- Visual 2-Minute Toothbrushing Timer (appears automatically on Zähne putzen) -->
+      <div id="hero-brush-area" class="hero-brush-area"></div>
 
-      <!-- Giant One-Hand Controls (for Parent or Voice-Free Control) -->
-      <div class="audio-controls-grid">
-        <button class="audio-big-btn audio-btn-call" type="button" onclick="triggerTimeAlert()">
-          <span class="audio-btn-emoji">🎺</span>
-          <span class="audio-btn-label">Es ist Zeit!</span>
+      <!-- 3 Big Tactile Action Buttons -->
+      <div class="hero-controls">
+        <button class="big-btn btn-call" type="button" onclick="triggerTimeAlert()">
+          <span class="big-btn-emoji">🎺</span>
+          <span class="big-btn-label">Es ist Zeit!</span>
         </button>
-        <button id="audio-btn-done" class="audio-big-btn audio-btn-done" type="button" onclick="completeCurrentFromAudio(event)">
-          <span class="audio-btn-emoji">✅</span>
-          <span class="audio-btn-label">Gemacht!</span>
+
+        <button id="btn-done" class="big-btn btn-done" type="button" onclick="completeCurrentStep(event)">
+          <span class="big-btn-emoji">👍</span>
+          <span class="big-btn-label">Gemacht!</span>
         </button>
-        <button id="audio-btn-mic" class="audio-big-btn audio-btn-mic" type="button" onclick="toggleVoiceControl()">
-          <span class="audio-btn-emoji">🎤</span>
-          <span class="audio-btn-label" id="audio-mic-label">Zuhören: Aus</span>
+
+        <button id="btn-mic-big" class="big-btn btn-mic" type="button" onclick="toggleVoiceControl()">
+          <span class="big-btn-emoji">🎤</span>
+          <span class="big-btn-label" id="mic-big-label">Zuhören</span>
         </button>
       </div>
 
-      <!-- Quick Reminder Selector directly inside Audio Cockpit -->
-      <div class="audio-rem-strip">
-        <span class="audio-rem-label">🔔 Automatisch erinnern:</span>
-        <div class="timer-buttons">
-          <button id="arem-opt-0" class="pill-btn" type="button" onclick="setAutoReminder(0)">Aus</button>
-          <button id="arem-opt-15" class="pill-btn" type="button" onclick="setAutoReminder(15)">15s Test</button>
-          <button id="arem-opt-120" class="pill-btn" type="button" onclick="setAutoReminder(120)">2 Min</button>
-          <button id="arem-opt-180" class="pill-btn" type="button" onclick="setAutoReminder(180)">3 Min</button>
-          <button id="arem-opt-300" class="pill-btn" type="button" onclick="setAutoReminder(300)">5 Min</button>
+      <!-- Auto-Reminder Strip -->
+      <div class="rem-strip">
+        <span class="rem-label">🔔 Dino erinnert automatisch:</span>
+        <div class="rem-buttons">
+          <button id="rem-opt-0" class="pill-btn" type="button" onclick="setAutoReminder(0)">Aus</button>
+          <button id="rem-opt-15" class="pill-btn" type="button" onclick="setAutoReminder(15)">15s Test</button>
+          <button id="rem-opt-120" class="pill-btn" type="button" onclick="setAutoReminder(120)">2 Min</button>
+          <button id="rem-opt-180" class="pill-btn" type="button" onclick="setAutoReminder(180)">3 Min</button>
+          <button id="rem-opt-300" class="pill-btn" type="button" onclick="setAutoReminder(300)">5 Min</button>
         </div>
       </div>
-
-      <!-- Compact Visual Step Strip -->
-      <div id="audio-steps-strip" class="audio-steps-strip"></div>
-    </section>
+    </main>
   </div>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

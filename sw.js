@@ -1,10 +1,10 @@
-const CACHE_NAME = "dino-retter-v5";
+const CACHE_NAME = "dino-retter-v6";
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=5",
-  "./app.js?v=5",
+  "./styles.css?v=6",
+  "./app.js?v=6",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",
