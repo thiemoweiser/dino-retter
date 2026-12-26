@@ -1,26 +1,55 @@
 #!/usr/bin/env python3
 """
-Generiert alle deutschen KI-Dino-Stimmen für 'Die Dino-Retter' als MP3-Dateien
-mit Microsoft Edge Neural Voices (edge-tts, kostenlos & ohne API-Key).
+Generiert alle 38 deutschen KI-Dino-Stimmen für 'Die Dino-Retter' in reinem
+Hochdeutsch (ausschließlich de-DE Neural Voices, kein de-CH / de-AT).
 
 Nutzung:
   python3 scripts/generate_voices.py
 """
 import asyncio
-import os
+import sys
 from pathlib import Path
 import edge_tts
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 
+# Ausschließlich Hochdeutsch (de-DE) – jede Figur mit eigenem Charakter (Stimme, Pitch, Tempo)
 VOICES = {
-    "platschi": {"candidates": ["de-DE-AmalaNeural", "de-AT-IngridNeural", "de-DE-KatjaNeural"], "rate": "+6%", "pitch": "+12Hz"},
-    "flitzi": {"candidates": ["de-DE-KillianNeural", "de-AT-JonasNeural", "de-DE-ConradNeural"], "rate": "+10%", "pitch": "+10Hz"},
-    "mampfi": {"candidates": ["de-DE-ConradNeural", "de-CH-JanNeural", "de-DE-KillianNeural"], "rate": "-2%", "pitch": "-6Hz"},
-    "funkel": {"candidates": ["de-DE-KatjaNeural", "de-CH-LeniNeural", "de-DE-AmalaNeural"], "rate": "+4%", "pitch": "+6Hz"},
-    "wuschel": {"candidates": ["de-AT-IngridNeural", "de-CH-LeniNeural", "de-DE-AmalaNeural"], "rate": "+5%", "pitch": "+8Hz"},
-    "rexi": {"candidates": ["de-DE-FlorianMultilingualNeural", "de-AT-JonasNeural", "de-DE-ConradNeural"], "rate": "+2%", "pitch": "+2Hz"},
-    "schlummi": {"candidates": ["de-DE-SeraphinaMultilingualNeural", "de-CH-LeniNeural", "de-DE-KatjaNeural"], "rate": "-8%", "pitch": "-2Hz"},
+    "platschi": {
+        "candidates": ["de-DE-GiselaNeural", "de-DE-AmalaNeural", "de-DE-TanjaNeural"],
+        "rate": "+6%",
+        "pitch": "+12Hz",
+    },
+    "flitzi": {
+        "candidates": ["de-DE-KillianNeural", "de-DE-ChristophNeural"],
+        "rate": "+10%",
+        "pitch": "+10Hz",
+    },
+    "mampfi": {
+        "candidates": ["de-DE-ConradNeural", "de-DE-ChristophNeural"],
+        "rate": "-3%",
+        "pitch": "-8Hz",
+    },
+    "funkel": {
+        "candidates": ["de-DE-TanjaNeural", "de-DE-KatjaNeural"],
+        "rate": "+4%",
+        "pitch": "+6Hz",
+    },
+    "wuschel": {
+        "candidates": ["de-DE-KatjaNeural", "de-DE-TanjaNeural"],
+        "rate": "+7%",
+        "pitch": "+14Hz",
+    },
+    "rexi": {
+        "candidates": ["de-DE-FlorianMultilingualNeural", "de-DE-ChristophNeural"],
+        "rate": "+2%",
+        "pitch": "+2Hz",
+    },
+    "schlummi": {
+        "candidates": ["de-DE-SeraphinaMultilingualNeural", "de-DE-TanjaNeural"],
+        "rate": "-9%",
+        "pitch": "-6Hz",
+    },
 }
 
 CLIPS = [
@@ -86,16 +115,25 @@ CLIPS = [
 ]
 
 
-async def generate_one(sem: asyncio.Semaphore, available: set, clip_id: str, dino: str, text: str):
+async def probe_voice(voice_name: str) -> bool:
+    try:
+        comm = edge_tts.Communicate(text="Hallo!", voice=voice_name)
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                return True
+    except Exception:
+        return False
+    return False
+
+
+async def generate_one(sem: asyncio.Semaphore, chosen_voices: dict, clip_id: str, dino: str, text: str):
     cfg = VOICES[dino]
-    voice = next((v for v in cfg["candidates"] if v in available), "de-DE-KatjaNeural")
+    voice = chosen_voices[dino]
     out_path = AUDIO_DIR / f"{clip_id}.mp3"
-    if out_path.exists() and out_path.stat().st_size > 1000:
-        print(f"SKIP {clip_id}.mp3 (already exists)")
-        return
+    tmp_path = AUDIO_DIR / f".{clip_id}.mp3.tmp"
     async with sem:
         last_err = None
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 communicate = edge_tts.Communicate(
                     text=text,
@@ -103,24 +141,39 @@ async def generate_one(sem: asyncio.Semaphore, available: set, clip_id: str, din
                     rate=cfg["rate"],
                     pitch=cfg["pitch"],
                 )
-                await communicate.save(str(out_path))
+                await communicate.save(str(tmp_path))
+                if tmp_path.stat().st_size < 10000:
+                    raise RuntimeError("Audio file unexpectedly small")
+                tmp_path.replace(out_path)
                 size_kb = out_path.stat().st_size / 1024
                 print(f"OK  {clip_id}.mp3 ({dino} / {voice}) - {size_kb:.1f} KB")
                 return
             except Exception as exc:
                 last_err = exc
-                await asyncio.sleep(1.0 + attempt)
+                if tmp_path.exists():
+                    tmp_path.unlink(missing_ok=True)
+                await asyncio.sleep(1.2 + attempt)
         raise last_err
 
 
 async def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    all_voices = await edge_tts.list_voices()
-    available = {v["ShortName"] for v in all_voices if v.get("Locale", "").startswith("de-")}
-    print("Verfügbare deutsche Stimmen:", sorted(available))
-    sem = asyncio.Semaphore(2)
-    await asyncio.gather(*(generate_one(sem, available, cid, dino, text) for cid, dino, text in CLIPS))
-    print(f"\nAlle {len(CLIPS)} Dino-Sprachclips generiert in {AUDIO_DIR}")
+    # Probe all candidate de-DE voices directly so we use ONLY verified Hochdeutsch voices!
+    all_candidates = sorted({v for cfg in VOICES.values() for v in cfg["candidates"]})
+    results = await asyncio.gather(*(probe_voice(v) for v in all_candidates))
+    working = {v for v, ok in zip(all_candidates, results) if ok}
+    print("Funktionierende Hochdeutsch-Stimmen (de-DE):", sorted(working))
+    if not working:
+        raise RuntimeError("Keine de-DE Stimme erreichbar!")
+
+    chosen = {}
+    for dino, cfg in VOICES.items():
+        chosen[dino] = next((v for v in cfg["candidates"] if v in working), sorted(working)[0])
+        print(f"  {dino:10s} -> {chosen[dino]} (rate={cfg['rate']}, pitch={cfg['pitch']})")
+
+    sem = asyncio.Semaphore(3)
+    await asyncio.gather(*(generate_one(sem, chosen, cid, dino, text) for cid, dino, text in CLIPS))
+    print(f"\nAlle {len(CLIPS)} Hochdeutsch-Dino-Sprachclips neu generiert in {AUDIO_DIR}")
 
 
 if __name__ == "__main__":

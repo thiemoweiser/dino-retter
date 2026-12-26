@@ -639,12 +639,17 @@ function speakFallbackTTS(text) {
   } catch (e) {}
 }
 
+const AUDIO_VERSION = "v5";
+
 function playVoiceClip(mp3Url, fallbackText, delayMs = 0) {
   if (!state.soundEnabled) return;
   stopVoice();
 
+  const sep = mp3Url.includes("?") ? "&" : "?";
+  const versionedUrl = `${mp3Url}${sep}${AUDIO_VERSION}`;
+
   const run = () => {
-    voicePlayer.src = mp3Url;
+    voicePlayer.src = versionedUrl;
     const promise = voicePlayer.play();
     if (promise && typeof promise.catch === "function") {
       promise.catch(() => speakFallbackTTS(fallbackText));
