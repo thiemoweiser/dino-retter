@@ -1,10 +1,10 @@
-const CACHE_NAME = "dino-retter-v3";
+const CACHE_NAME = "dino-retter-v4";
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3",
-  "./app.js?v=3",
+  "./styles.css?v=4",
+  "./app.js?v=4",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",
@@ -40,7 +40,14 @@ const ASSETS = [
   "./audio/brush-start.mp3",
   "./audio/brush-half.mp3",
   "./audio/morning-finale.mp3",
-  "./audio/evening-finale.mp3"
+  "./audio/evening-finale.mp3",
+  "./audio/rem-platschi.mp3",
+  "./audio/rem-flitzi.mp3",
+  "./audio/rem-mampfi.mp3",
+  "./audio/rem-funkel.mp3",
+  "./audio/rem-wuschel.mp3",
+  "./audio/rem-rexi.mp3",
+  "./audio/rem-schlummi.mp3"
 ];
 
 self.addEventListener("install", (event) => {
@@ -68,7 +75,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/");
 
   if (isAppShell) {
-    // Network-first for HTML/CSS/JS so updates show up immediately on iPad
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
@@ -83,7 +89,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for MP3 voices & icons
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

@@ -74,6 +74,15 @@ CLIPS = [
     ("brush-half", "funkel", "Halbzeit! Schon eine Minute geputzt! Jetzt noch die Backenzähne!"),
     ("morning-finale", "rexi", "Roaaar! Super gemacht! Alle Morgen-Aufgaben sind fertig! Du bist ein echter Dino-Superheld! Ab in die Kita!"),
     ("evening-finale", "schlummi", "Wunderbar gemacht! Alle Abend-Aufgaben sind fertig! Kuschel dich ein und träum süß von den Dinos. Gute Nacht!"),
+
+    # Sanfte Dino-Reminder (wenn noch kein Feedback kam)
+    ("rem-platschi", "platschi", "Hallooo, hier ist nochmal Platschi! Bist du schon auf dem Klo gewesen? Platsch-platsch, ich warte auf dich!"),
+    ("rem-flitzi", "flitzi", "Huhu, Flitzi ruft! Hast du deine coolen Klamotten schon an? Zack, zack, Turbo-Dino!"),
+    ("rem-mampfi", "mampfi", "Mampf-mampf, hier ist Mampfi! Schmeckt das Frühstück? Sag Bescheid, wenn dein Dino-Bauch voll ist!"),
+    ("rem-funkel", "funkel", "Bling-bling, hier ist nochmal Funkel! Funkeln deine Zähne schon? Schnapp dir die Zahnbürste!"),
+    ("rem-wuschel", "wuschel", "Huhu, hier ist Wuschel! Sind deine Haare schon schick gekämmt? Ich bin so gespannt auf deine Dino-Frisur!"),
+    ("rem-rexi", "rexi", "Roaaar, hier ist nochmal Rexi! Jacke und Schuhe schon an? Die Kita wartet auf unseren Dino-Anführer!"),
+    ("rem-schlummi", "schlummi", "Psst, hier ist nochmal Schlummi! Hast du deinen kuscheligen Schlafanzug schon an? Danach können wir schön träumen!"),
 ]
 
 
