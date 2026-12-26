@@ -2,7 +2,7 @@
 // DIE DINO-RETTER v6 – Unified Visual Sequence + Focused Hero View + Robust Voice
 // =============================================================================
 
-const AUDIO_VERSION = "v5";
+const AUDIO_VERSION = "v8";
 
 // 1. CUSTOM DINO CHARACTERS
 const DINOS = {
@@ -291,7 +291,7 @@ const ROUTINES = {
     themeColor: "#0ea5e9",
     celebrationTitle: "Alle Morgen-Einsätze geschafft! 🏆",
     celebrationSpeech: "Roaaar! Super gemacht! Alle Morgen-Aufgaben sind fertig! Du bist ein echter Dino-Superheld! Ab in die Kita!",
-    celebrationAudio: "./audio/morning-finale.mp3",
+    celebrationAudio: "./audio/morning-finale.m4a",
     tasks: [
       {
         id: "m-klo",
@@ -366,7 +366,7 @@ const ROUTINES = {
     themeColor: "#1e1b4b",
     celebrationTitle: "Gute Nacht, Dino-Held! 🌙🏆",
     celebrationSpeech: "Wunderbar gemacht! Alle Abend-Aufgaben sind fertig! Kuschel dich ein und träum süß von den Dinos. Gute Nacht!",
-    celebrationAudio: "./audio/evening-finale.mp3",
+    celebrationAudio: "./audio/evening-finale.m4a",
     tasks: [
       {
         id: "e-klo",
@@ -969,7 +969,7 @@ function triggerGentleDinoReminder(task) {
   }
 
   playGentleNudgeChime();
-  playVoiceClip(`./audio/rem-${task.dino}.mp3`, dino.reminderText, 650);
+  playVoiceClip(`./audio/rem-${task.dino}.m4a`, dino.reminderText, 650);
 }
 
 function formatSec(sec) {
@@ -1228,7 +1228,7 @@ function switchMode(newMode) {
   render();
   const next = getNextUndoneTask();
   if (next) {
-    playVoiceClip(`./audio/${next.id}-prompt.mp3`, next.prompt, 120);
+    playVoiceClip(`./audio/${next.id}-prompt.m4a`, next.prompt, 120);
   }
 }
 
@@ -1249,7 +1249,7 @@ function selectStep(taskId) {
     dinoEl.classList.add("anim-wiggle");
   }
 
-  const file = done ? `./audio/${taskId}-done.mp3` : `./audio/${taskId}-prompt.mp3`;
+  const file = done ? `./audio/${taskId}-done.m4a` : `./audio/${taskId}-prompt.m4a`;
   playVoiceClip(file, customSpeechOverride);
 }
 
@@ -1273,7 +1273,7 @@ function speakSpotlight() {
 
   const task = getActiveTask();
   const done = !!state.completed[task.id];
-  const file = done ? `./audio/${task.id}-done.mp3` : `./audio/${task.id}-prompt.mp3`;
+  const file = done ? `./audio/${task.id}-done.m4a` : `./audio/${task.id}-prompt.m4a`;
   const text = done ? task.doneSpeech : task.prompt;
   playVoiceClip(file, text);
 }
@@ -1343,7 +1343,7 @@ function toggleTask(taskId, evt) {
     playSuccessChime();
     burstConfetti(cx, cy, 90, 1.15);
     // After current Dino finishes praising, automatically announce the next step!
-    playVoiceClip(`./audio/${task.id}-done.mp3`, task.doneSpeech, 320, () => {
+    playVoiceClip(`./audio/${task.id}-done.m4a`, task.doneSpeech, 320, () => {
       const next = getNextUndoneTask();
       if (!next) return;
       pendingNextStepTimer = setTimeout(() => {
@@ -1372,7 +1372,7 @@ function announceNextStep(nextTask) {
   }
 
   playStepTransitionChime();
-  playVoiceClip(`./audio/${nextTask.id}-alert.mp3`, nextTask.alertText, 480);
+  playVoiceClip(`./audio/${nextTask.id}-alert.m4a`, nextTask.alertText, 480);
 }
 
 function triggerTimeAlert() {
@@ -1393,7 +1393,7 @@ function triggerTimeAlert() {
     activeTaskId = target.id;
     customSpeechOverride = target.alertText;
     render();
-    playVoiceClip(`./audio/${target.id}-alert.mp3`, target.alertText, 1050);
+    playVoiceClip(`./audio/${target.id}-alert.m4a`, target.alertText, 1050);
   } else {
     const routine = ROUTINES[state.mode];
     customSpeechOverride = routine.celebrationSpeech;
@@ -1445,14 +1445,14 @@ function startBrushTimer(taskId) {
   activeTaskId = taskId;
   customSpeechOverride = "Zahnputz-Timer läuft! Zwei Minuten blitzeblank schrubben – los geht's!";
   render();
-  playVoiceClip("./audio/brush-start.mp3", customSpeechOverride, 1000);
+  playVoiceClip("./audio/brush-start.m4a", customSpeechOverride, 1000);
 
   brushTimerInterval = setInterval(() => {
     brushSecondsLeft--;
     if (brushSecondsLeft === 60) {
       playPop();
       customSpeechOverride = "Halbzeit! Schon eine Minute geputzt! Jetzt noch die Backenzähne!";
-      playVoiceClip("./audio/brush-half.mp3", customSpeechOverride);
+      playVoiceClip("./audio/brush-half.m4a", customSpeechOverride);
     }
     if (brushSecondsLeft <= 0) {
       const doneId = brushTaskId;
