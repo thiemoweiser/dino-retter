@@ -917,7 +917,10 @@ async function startCallSensor(reasonNote = "") {
   } catch (err) {
     voiceListening = false;
     stopCallSensor();
-    setVoiceBar(true, "⚠️ Mikrofon blockiert – bitte in iPad-Einstellungen → Safari → Mikrofon erlauben (oder direkt in Safari öffnen).", "warn");
+    const msg = (isIOSDevice && isStandalonePWA)
+      ? "⚠️ Alte Home-Screen-Verknüpfung blockiert Mikrofon – bitte Icon einmal löschen & neu über Safari „Zum Home-Bildschirm“ anlegen!"
+      : "⚠️ Mikrofon blockiert – bitte in iPad-Einstellungen → Safari → Mikrofon erlauben.";
+    setVoiceBar(true, msg, "warn");
     render();
   }
 }
