@@ -2,7 +2,7 @@
 // DIE DINO-RETTER v6 – Unified Visual Sequence + Focused Hero View + Robust Voice
 // =============================================================================
 
-const AUDIO_VERSION = "v8";
+const AUDIO_VERSION = "v9";
 
 // 1. CUSTOM DINO CHARACTERS
 const DINOS = {
@@ -184,6 +184,40 @@ const DINOS = {
         <ellipse cx="77" cy="64" rx="4" ry="2.2" fill="#f472b6" opacity="0.65"/>
         <path d="M84 65 Q89 69 94 64" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
       </svg>`
+  },
+  rumpel: {
+    name: "Rumpel",
+    color: "#14b8a6",
+    softBg: "rgba(20, 184, 166, 0.16)",
+    reminderText: "Huhu, hihi, hier ist nochmal Rumpel! Sind schon alle Spielsachen in der Kiste? Los, den Rest schaffst du turbo-schnell!",
+    svg: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Cute Tail -->
+        <path d="M32 86 Q12 82 14 68 Q26 74 40 78 Z" fill="#0d9488"/>
+        <!-- Legs -->
+        <rect x="42" y="88" width="12" height="18" rx="6" fill="#0d9488"/>
+        <rect x="66" y="88" width="12" height="18" rx="6" fill="#14b8a6"/>
+        <!-- Body -->
+        <ellipse cx="58" cy="78" rx="26" ry="20" fill="#14b8a6"/>
+        <ellipse cx="62" cy="82" rx="16" ry="12" fill="#ccfbf1"/>
+        <!-- Head -->
+        <ellipse cx="78" cy="52" rx="21" ry="18" fill="#14b8a6"/>
+        <!-- Paw-Patrol-Style Yellow Helper Hardhat -->
+        <path d="M56 44 C56 24 98 24 98 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+        <rect x="52" y="42" width="50" height="7" rx="3.5" fill="#eab308" stroke="#ca8a04" stroke-width="2"/>
+        <circle cx="77" cy="34" r="5" fill="#ffffff"/>
+        <polygon points="77,30.5 78.2,33 81,33.3 78.9,35.2 79.4,37.8 77,36.5 74.6,37.8 75.1,35.2 73,33.3 75.8,33" fill="#0d9488"/>
+        <!-- Eye -->
+        <circle cx="80" cy="54" r="5.8" fill="#ffffff"/>
+        <circle cx="82" cy="54" r="3.3" fill="#0f172a"/>
+        <circle cx="83.2" cy="52.5" r="1.2" fill="#ffffff"/>
+        <!-- Rosy Cheek & Smile -->
+        <ellipse cx="73" cy="61" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.65"/>
+        <path d="M80 62 Q88 67 95 60" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Little Toy Block Badge -->
+        <rect x="52" y="75" width="14" height="14" rx="3.5" fill="#f97316" stroke="#ffffff" stroke-width="1.8"/>
+        <circle cx="59" cy="82" r="2.8" fill="#fef08a"/>
+      </svg>`
   }
 };
 
@@ -282,6 +316,25 @@ const ACTIVITIES = {
       <path d="M38 78 H82 L86 108 H65 L60 92 L55 108 H34 Z" fill="#818cf8" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
       <circle cx="46" cy="92" r="3" fill="#fde047"/>
       <circle cx="74" cy="96" r="3" fill="#fde047"/>
+    </svg>`,
+  aufraeumen: `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles -->
+      <path d="M20 22 L23 28 L29 31 L23 34 L20 40 L17 34 L11 31 L17 28 Z" fill="#facc15"/>
+      <path d="M98 18 L100 24 L106 26 L100 28 L98 34 L96 28 L90 26 L96 24 Z" fill="#38bdf8"/>
+      <!-- Colorful Toy Blocks & Ball going into Toy Box -->
+      <rect x="28" y="34" width="24" height="24" rx="5" transform="rotate(-10 40 46)" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+      <rect x="50" y="26" width="24" height="24" rx="5" transform="rotate(8 62 38)" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+      <circle cx="84" cy="46" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+      <path d="M74 38 Q84 46 94 38" fill="none" stroke="#ef4444" stroke-width="3"/>
+      <!-- Downward Arrow showing "into the box!" -->
+      <path d="M60 12 V23 M54 18 L60 24 L66 18" fill="none" stroke="#14b8a6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Big Friendly Toy Box (Spielzeugkiste) -->
+      <rect x="18" y="54" width="84" height="50" rx="12" fill="#14b8a6" stroke="#0f766e" stroke-width="3.5"/>
+      <rect x="14" y="50" width="92" height="12" rx="6" fill="#2dd4bf" stroke="#0f766e" stroke-width="3"/>
+      <!-- Cutout Handle & Star on Toy Box -->
+      <rect x="44" y="69" width="32" height="9" rx="4.5" fill="#0f766e"/>
+      <polygon points="60,82 62.5,87.5 68.5,88 64,92 65.3,98 60,94.8 54.7,98 56,92 51.5,88 57.5,87.5" fill="#fde047"/>
     </svg>`
 };
 
@@ -322,9 +375,9 @@ const ROUTINES = {
         activity: "fruehstueck",
         dino: "mampfi",
         keywords: ["frühstück", "essen", "gegessen", "mampfi", "müsli", "brot"],
-        prompt: "Mampf-Power! Ein voller Dino-Bauch gibt dir heute Riesen-Kraft!",
-        alertText: "Dino-Ruf! Hier ist Mampfi! Es ist Zeit zum Frühstücken! Laden wir deine Dino-Energie auf!",
-        doneSpeech: "Mjam mjam! Deine Dino-Energie ist auf hundert Prozent aufgeladen!"
+        prompt: "Hihi, Mampf-Power! Ein voller Dino-Bauch gibt dir heute Riesen-Kraft!",
+        alertText: "Huhu, Dino-Ruf! Hier ist Mampfi! Es ist Zeit zum Frühstücken! Laden wir deine Dino-Energie auf!",
+        doneSpeech: "Mmmh, lecker! Deine Dino-Energie ist auf hundert Prozent aufgeladen!"
       },
       {
         id: "m-zaehne",
@@ -368,6 +421,17 @@ const ROUTINES = {
     celebrationSpeech: "Wunderbar gemacht! Alle Abend-Aufgaben sind fertig! Kuschel dich ein und träum süß von den Dinos. Gute Nacht!",
     celebrationAudio: "./audio/evening-finale.m4a",
     tasks: [
+      {
+        id: "e-aufraeumen",
+        title: "Aufräumen",
+        shortTitle: "Aufräumen",
+        activity: "aufraeumen",
+        dino: "rumpel",
+        keywords: ["aufräumen", "aufgeräumt", "spielzeug", "spielsachen", "kiste", "rumpel"],
+        prompt: "Huiii, Räum-Einsatz! Schnell alle Spielsachen in die Kiste – zack, zack!",
+        alertText: "Huhu, Abend-Dino-Ruf! Hier ist Rumpel! Es ist Zeit zum Aufräumen! Alle Spielsachen ab in die Kiste!",
+        doneSpeech: "Boah, jippie! Alles blitzeblank aufgeräumt! Du bist ein echter Aufräum-Profi!"
+      },
       {
         id: "e-klo",
         title: "Aufs Klo gehen",
@@ -494,9 +558,13 @@ function setSpeakingUI(speaking) {
   const orb = document.getElementById("hero-orb");
   if (orb) orb.classList.toggle("is-speaking", speaking);
 
+  if (!speaking) {
+    callCooldownUntil = Math.max(callCooldownUntil, Date.now() + 1100);
+  }
+
   if (speaking && recognition && recognitionRunning) {
     try { recognition.abort(); } catch (e) {}
-  } else if (!speaking && voiceListening && !pendingNextStepTimer && !onVoiceEndedCallback) {
+  } else if (!speaking && voiceListening && !pendingNextStepTimer && !onVoiceEndedCallback && !callSensorActive) {
     scheduleRecognitionRestart(450);
   }
 }
@@ -701,46 +769,196 @@ function playVoiceClip(mp3Url, fallbackText, delayMs = 0, onEnded = null) {
 }
 
 // =============================================================================
-// ROBUST VOICE CONTROL (Safari iPadOS + Chrome + Instant Interim Recognition)
+// ROBUST VOICE CONTROL + iPad HOME-SCREEN RUF-SENSOR FALLBACK
 // =============================================================================
 const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const isIOSDevice = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalonePWA = window.navigator.standalone === true ||
+  (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
 let recognition = null;
 let voiceListening = false;
 let recognitionRunning = false;
 let restartTimer = null;
+let speechWatchdog = null;
 let lastCommandTime = 0;
 let voiceFeedbackTimer = null;
+
+// iPad Home-Screen Fallback: getUserMedia "Ruf-Sensor" (Voice Activity Detector)
+let callSensorActive = false;
+let callStream = null;
+let callAnalyser = null;
+let callRaf = null;
+let callAboveSince = 0;
+let callCooldownUntil = 0;
+const CALL_LEVELS = [
+  { label: "Leise", threshold: 0.065 },
+  { label: "Normal", threshold: 0.11 },
+  { label: "Laut", threshold: 0.17 }
+];
+let callSensIdx = 1;
 
 function setVoiceBar(visible, message, mode = "listen") {
   const bar = document.getElementById("voice-bar");
   const status = document.getElementById("voice-status");
+  const meterWrap = document.getElementById("voice-meter-wrap");
   if (!bar || !status) return;
   bar.classList.toggle("visible", visible);
   bar.classList.toggle("heard", mode === "heard");
   bar.classList.toggle("warn", mode === "warn");
   if (message) status.textContent = message;
+  if (meterWrap) meterWrap.style.display = (visible && callSensorActive) ? "inline-flex" : "none";
+}
+
+function cycleCallSensitivity() {
+  callSensIdx = (callSensIdx + 1) % CALL_LEVELS.length;
+  const btn = document.getElementById("voice-sens-btn");
+  if (btn) btn.textContent = CALL_LEVELS[callSensIdx].label;
+  playPop();
+}
+
+function stopCallSensor() {
+  callSensorActive = false;
+  if (callRaf) {
+    cancelAnimationFrame(callRaf);
+    callRaf = null;
+  }
+  if (callStream) {
+    callStream.getTracks().forEach(t => t.stop());
+    callStream = null;
+  }
+  callAnalyser = null;
+  callAboveSince = 0;
+  const fill = document.getElementById("voice-meter-fill");
+  if (fill) fill.style.width = "0%";
+}
+
+async function startCallSensor(reasonNote = "") {
+  stopCallSensor();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    voiceListening = false;
+    setVoiceBar(true, "⚠️ Mikrofon in dieser Ansicht gesperrt – bitte einmal direkt in Safari öffnen.", "warn");
+    render();
+    return;
+  }
+
+  try {
+    unlockAudio();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    if (!voiceListening) {
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+
+    callStream = stream;
+    callSensorActive = true;
+    const source = audioCtx.createMediaStreamSource(stream);
+    callAnalyser = audioCtx.createAnalyser();
+    callAnalyser.fftSize = 512;
+    source.connect(callAnalyser);
+
+    const sensBtn = document.getElementById("voice-sens-btn");
+    if (sensBtn) sensBtn.textContent = CALL_LEVELS[callSensIdx].label;
+
+    const note = reasonNote || "🎤 Ruf-Sensor aktiv! Laut „Fertig!“ rufen → Dino jubelt!";
+    setVoiceBar(true, note, "listen");
+    render();
+
+    const buf = new Float32Array(callAnalyser.fftSize);
+    const tick = () => {
+      if (!callSensorActive || !callAnalyser) return;
+      const now = Date.now();
+      const fill = document.getElementById("voice-meter-fill");
+
+      // Pause sensing while Dino is speaking or during sound effects + cooldown
+      if (isDinoSpeaking || pendingVoiceTimer || pendingNextStepTimer || now < callCooldownUntil) {
+        callAboveSince = 0;
+        if (fill) fill.style.width = "0%";
+        callRaf = requestAnimationFrame(tick);
+        return;
+      }
+
+      callAnalyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      const thr = CALL_LEVELS[callSensIdx].threshold;
+      const pct = Math.min(100, Math.round((rms / (thr * 1.4)) * 100));
+      if (fill) fill.style.width = `${pct}%`;
+
+      if (rms >= thr) {
+        if (!callAboveSince) callAboveSince = now;
+        if (now - callAboveSince >= 320) {
+          callAboveSince = 0;
+          callCooldownUntil = now + 4500;
+          const cur = getActiveTask();
+          if (cur && !state.completed[cur.id]) {
+            toggleTask(cur.id, null);
+            setVoiceBar(true, `✅ Ruf gehört! ${cur.shortTitle} abgehakt!`, "heard");
+            clearTimeout(voiceFeedbackTimer);
+            voiceFeedbackTimer = setTimeout(() => {
+              if (callSensorActive) setVoiceBar(true, note, "listen");
+            }, 3000);
+          } else {
+            const next = getNextUndoneTask();
+            if (next) toggleTask(next.id, null);
+          }
+        }
+      } else {
+        callAboveSince = 0;
+      }
+
+      callRaf = requestAnimationFrame(tick);
+    };
+    callRaf = requestAnimationFrame(tick);
+  } catch (err) {
+    voiceListening = false;
+    stopCallSensor();
+    setVoiceBar(true, "⚠️ Mikrofon blockiert – bitte in iPad-Einstellungen → Safari → Mikrofon erlauben (oder direkt in Safari öffnen).", "warn");
+    render();
+  }
 }
 
 function scheduleRecognitionRestart(delayMs = 300) {
   clearTimeout(restartTimer);
-  if (!voiceListening || isDinoSpeaking) return;
+  if (!voiceListening || isDinoSpeaking || callSensorActive) return;
   restartTimer = setTimeout(() => {
-    if (!voiceListening || isDinoSpeaking || recognitionRunning) return;
+    if (!voiceListening || isDinoSpeaking || recognitionRunning || callSensorActive) return;
     startRecognitionInstance();
   }, delayMs);
 }
 
 function startRecognitionInstance() {
-  if (!SpeechRecClass) return;
+  if (!SpeechRecClass) {
+    startCallSensor("🎤 Ruf-Sensor aktiv! Laut „Fertig!“ rufen → Schritt wird abgehakt!");
+    return;
+  }
   try {
-    // Creating a fresh instance each cycle avoids stale-state freezes on iOS Safari!
     const rec = new SpeechRecClass();
     rec.lang = "de-DE";
-    rec.continuous = false; // Much more reliable on iPadOS Safari + auto-restarts cleanly
-    rec.interimResults = true; // Instant recognition + live heard-text feedback!
+    rec.continuous = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 3;
 
+    let started = false;
+    clearTimeout(speechWatchdog);
+    speechWatchdog = setTimeout(() => {
+      if (!started && voiceListening && !callSensorActive) {
+        try { rec.abort(); } catch (e) {}
+        recognitionRunning = false;
+        const msg = isStandalonePWA
+          ? "🎤 iPad Home-Screen Ruf-Sensor aktiv! Laut „Fertig!“ rufen (Wort-Erkennung geht direkt in Safari)"
+          : "🎤 Ruf-Sensor aktiv! Laut „Fertig!“ rufen → Dino jubelt!";
+        startCallSensor(msg);
+      }
+    }, 2400);
+
     rec.onstart = () => {
+      started = true;
+      clearTimeout(speechWatchdog);
       recognitionRunning = true;
       if (voiceListening) {
         setVoiceBar(true, "🎤 Aktiv! Sag „Fertig!“, „Gemacht!“, „Nochmal!“ oder einen Schritt…", "listen");
@@ -757,11 +975,9 @@ function startRecognitionInstance() {
       const clean = fullText.toLowerCase().trim();
       if (!clean) return;
 
-      // Show live transcript so parent immediately sees the mic is working!
       const displaySnippet = event.results[event.results.length - 1][0].transcript.trim();
       setVoiceBar(true, `🎤 Gehört: „${displaySnippet}“`, "listen");
 
-      // Match commands immediately (debounced so one phrase triggers once)
       const now = Date.now();
       if (now - lastCommandTime > 1800) {
         const triggered = handleVoiceCommand(clean);
@@ -773,20 +989,18 @@ function startRecognitionInstance() {
     };
 
     rec.onerror = (event) => {
+      clearTimeout(speechWatchdog);
       recognitionRunning = false;
       const err = event.error;
       if (err === "no-speech" || err === "aborted") {
-        // Normal silence timeout – silently restart if still listening!
         return;
       }
-      if (err === "not-allowed" || err === "service-not-allowed") {
-        voiceListening = false;
-        setVoiceBar(true, "⚠️ Mikrofon blockiert – bitte Mikrofon-Zugriff in Safari/Browser erlauben.", "warn");
-        render();
-      } else if (err === "network") {
-        voiceListening = false;
-        setVoiceBar(true, "⚠️ Spracherkennung in diesem Browser blockiert – bitte direkt in Safari (iPad/Mac) oder Google Chrome öffnen!", "warn");
-        render();
+      if (err === "service-not-allowed" || err === "not-allowed" || err === "network") {
+        // Apple blocks webkitSpeechRecognition inside iPad Home-Screen PWAs – switch smoothly to getUserMedia Ruf-Sensor!
+        const msg = (isIOSDevice && isStandalonePWA)
+          ? "🎤 iPad Home-Screen Ruf-Sensor aktiv! Laut „Fertig!“ rufen (für Wort-Erkennung: in Safari öffnen)"
+          : "🎤 Ruf-Sensor aktiv! Laut „Fertig!“ rufen → Schritt wird abgehakt!";
+        startCallSensor(msg);
       } else if (err === "audio-capture") {
         voiceListening = false;
         setVoiceBar(true, "⚠️ Kein Mikrofon gefunden – bitte Mikrofon prüfen.", "warn");
@@ -797,8 +1011,9 @@ function startRecognitionInstance() {
     };
 
     rec.onend = () => {
+      clearTimeout(speechWatchdog);
       recognitionRunning = false;
-      if (voiceListening && !isDinoSpeaking) {
+      if (voiceListening && !isDinoSpeaking && !callSensorActive) {
         scheduleRecognitionRestart(260);
       }
     };
@@ -806,16 +1021,19 @@ function startRecognitionInstance() {
     recognition = rec;
     rec.start();
   } catch (e) {
+    clearTimeout(speechWatchdog);
     recognitionRunning = false;
-    setVoiceBar(true, "⚠️ Mikrofon konnte nicht gestartet werden – bitte nochmal tippen.", "warn");
+    startCallSensor("🎤 Ruf-Sensor aktiv! Laut „Fertig!“ rufen → Schritt wird abgehakt!");
   }
 }
 
 function stopVoiceControl() {
   voiceListening = false;
   clearTimeout(restartTimer);
+  clearTimeout(speechWatchdog);
   try { if (recognition) recognition.abort(); } catch (e) {}
   recognitionRunning = false;
+  stopCallSensor();
   setVoiceBar(false, "");
   syncWakeLock();
   render();
@@ -823,22 +1041,21 @@ function stopVoiceControl() {
 
 function toggleVoiceControl() {
   unlockAudio();
-  if (!SpeechRecClass) {
-    setVoiceBar(true, "⚠️ Dieser Browser unterstützt keine Spracherkennung – bitte in Safari (iPad/Mac) oder Chrome öffnen.", "warn");
-    return;
-  }
 
   if (voiceListening) {
     stopVoiceControl();
     return;
   }
 
-  // Stop any playing Dino voice first so mic can start cleanly inside the user gesture!
   stopVoice();
   voiceListening = true;
   setVoiceBar(true, "🎤 Starte Mikrofon…", "listen");
-  // IMPORTANT: Start synchronously inside the click handler for iPadOS Safari!
-  startRecognitionInstance();
+  if (isIOSDevice && isStandalonePWA) {
+    // On iPadOS Home-Screen PWAs, Apple blocks webkitSpeechRecognition; start the reliable getUserMedia Ruf-Sensor directly!
+    startCallSensor("🎤 iPad Home-Screen Ruf-Sensor aktiv! Laut „Fertig!“ rufen (Wort-Erkennung geht direkt in Safari)");
+  } else {
+    startRecognitionInstance();
+  }
   syncWakeLock();
   render();
 }

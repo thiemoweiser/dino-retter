@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
 
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body class="mode-morning">
   <div class="night-stars" aria-hidden="true"></div>
@@ -53,10 +53,14 @@
         </div>
       </div>
 
-      <!-- Live Voice Feedback Bar -->
+      <!-- Live Voice Feedback Bar (with Live Level Meter for iPad Home-Screen Ruf-Sensor) -->
       <div id="voice-bar" class="voice-bar">
         <span class="voice-dot" id="voice-dot"></span>
         <span class="voice-status" id="voice-status">🎤 Höre zu… sag „Fertig!“, „Gemacht!“ oder „Nochmal!“</span>
+        <div id="voice-meter-wrap" class="voice-meter-wrap" style="display:none">
+          <div class="voice-meter-track"><div id="voice-meter-fill" class="voice-meter-fill"></div></div>
+          <button id="voice-sens-btn" class="voice-sens-btn" type="button" onclick="cycleCallSensitivity()" title="Empfindlichkeit ändern">Normal</button>
+        </div>
         <button class="voice-stop-btn" type="button" onclick="stopVoiceControl()" aria-label="Mikrofon aus">✕</button>
       </div>
     </header>
@@ -120,6 +124,6 @@
     </main>
   </div>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

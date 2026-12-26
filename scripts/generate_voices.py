@@ -27,6 +27,7 @@ VOICES = {
     "wuschel":  {"voice": "de-DE-AmalaNeural",                "rate": "-8%",  "lift": 1.28},
     "rexi":     {"voice": "de-DE-FlorianMultilingualNeural",  "rate": "-10%", "lift": 1.17},
     "schlummi": {"voice": "de-DE-SeraphinaMultilingualNeural","rate": "-16%", "lift": 1.12},
+    "rumpel":   {"voice": "de-DE-KillianNeural",              "rate": "-9%",  "lift": 1.21},
 }
 
 CLIPS = [
@@ -43,7 +44,7 @@ CLIPS = [
     # Morgen: Frühstücken (Mampfi)
     ("m-fruehstueck-prompt", "mampfi", "Hihi, Mampf-Power! Ein voller Dino-Bauch gibt dir heute Riesen-Kraft!"),
     ("m-fruehstueck-alert", "mampfi", "Huhu, Dino-Ruf! Hier ist Mampfi! Es ist Zeit zum Frühstücken! Laden wir deine Dino-Energie auf!"),
-    ("m-fruehstueck-done", "mampfi", "Mjam, mjam, mjam! Deine Dino-Energie ist auf hundert Prozent aufgeladen!"),
+    ("m-fruehstueck-done", "mampfi", "Mmmh, lecker! Deine Dino-Energie ist auf hundert Prozent aufgeladen!"),
 
     # Morgen: Zähne putzen (Funkel)
     ("m-zaehne-prompt", "funkel", "Huiii, Glitzer-Alarm! Bürsten wir zusammen alle Karius-Monster weg!"),
@@ -59,6 +60,11 @@ CLIPS = [
     ("m-kita-prompt", "rexi", "Roaaar, Einsatz für die Kita! Jacke, Schuhe, Rucksack – los geht das Abenteuer!"),
     ("m-kita-alert", "rexi", "Achtung, Dino-Ruf! Hier ist Rexi! Es ist Zeit, dich für die Kita anzuziehen! Jacke und Schuhe warten schon!"),
     ("m-kita-done", "rexi", "Jippie, roaaar! Bereit für die Kita! Du bist der mutigste Dino-Anführer!"),
+
+    # Abend: Aufräumen (Rumpel)
+    ("e-aufraeumen-prompt", "rumpel", "Huiii, Räum-Einsatz! Schnell alle Spielsachen in die Kiste – zack, zack!"),
+    ("e-aufraeumen-alert", "rumpel", "Huhu, Abend-Dino-Ruf! Hier ist Rumpel! Es ist Zeit zum Aufräumen! Alle Spielsachen ab in die Kiste!"),
+    ("e-aufraeumen-done", "rumpel", "Boah, jippie! Alles blitzeblank aufgeräumt! Du bist ein echter Aufräum-Profi!"),
 
     # Abend: Aufs Klo gehen (Platschi)
     ("e-klo-prompt", "platschi", "Huiii, Abend-Platsch! Noch einmal schnell aufs Klo vor dem Schlafengehen!"),
@@ -89,6 +95,7 @@ CLIPS = [
     ("rem-wuschel", "wuschel", "Huhu, hihi, hier ist Wuschel! Sind deine Haare schon schick gekämmt? Ich bin so gespannt auf deine Dino-Frisur!"),
     ("rem-rexi", "rexi", "Roaaar, hier ist nochmal Rexi! Jacke und Schuhe schon an? Die Kita wartet auf unseren Dino-Anführer!"),
     ("rem-schlummi", "schlummi", "Psst, hier ist nochmal Schlummi! Hast du deinen kuscheligen Schlafanzug schon an? Danach können wir schön träumen!"),
+    ("rem-rumpel", "rumpel", "Huhu, hihi, hier ist nochmal Rumpel! Sind schon alle Spielsachen in der Kiste? Los, den Rest schaffst du turbo-schnell!"),
 ]
 
 
@@ -120,9 +127,10 @@ async def fetch_one(sem: asyncio.Semaphore, clip_id: str, dino: str, text: str):
         raise last_err
 
 
-def apply_cartoon_lift():
+def apply_cartoon_lift(only_ids=None):
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    for clip_id, dino, _ in CLIPS:
+    target = [c for c in CLIPS if not only_ids or c[0] in only_ids]
+    for clip_id, dino, _ in target:
         raw_mp3 = RAW_DIR / f"{clip_id}.mp3"
         wav_path = RAW_DIR / f"{clip_id}.wav"
         lifted_wav = RAW_DIR / f"{clip_id}_lifted.wav"
@@ -152,21 +160,24 @@ def apply_cartoon_lift():
         print(f"M4A {clip_id}.m4a ({dino} lift={lift:.2f}x) - {out_m4a.stat().st_size / 1024:.1f} KB")
 
 
-async def run_fetch():
+async def run_fetch(only_ids=None):
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(3)
-    await asyncio.gather(*(fetch_one(sem, cid, dino, text) for cid, dino, text in CLIPS))
-    print(f"\nAlle {len(CLIPS)} Roh-Clips geladen.")
+    target = [c for c in CLIPS if not only_ids or c[0] in only_ids]
+    await asyncio.gather(*(fetch_one(sem, cid, dino, text) for cid, dino, text in target))
+    print(f"\n{len(target)} Roh-Clips geladen.")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", choices=["fetch", "cartoon", "all"], default="all")
+    parser.add_argument("--only", nargs="*", help="Only process specific clip IDs")
     args = parser.parse_args()
+    only_set = set(args.only) if args.only else None
     if args.stage in ("fetch", "all"):
-        asyncio.run(run_fetch())
+        asyncio.run(run_fetch(only_set))
     if args.stage in ("cartoon", "all"):
-        apply_cartoon_lift()
+        apply_cartoon_lift(only_set)
 
 
 if __name__ == "__main__":
